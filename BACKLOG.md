@@ -4,7 +4,7 @@ Mom² ayuda a una mamá a saber qué sigue para su hijo. La primera versión deb
 
 **Primer corte.** App Expo para iOS, Android y web, en español de México y con ejemplos de Chihuahua. Hoy cambia con cada perfil, desde el primer año hasta la adolescencia. La mamá puede ajustar la etapa y priorizar tiempos, apoyo o aprendizaje. El perfil, las guarderías, los horarios y los trayectos de la demo son ficticios. La columna «Depende de» permite repartir el trabajo por frente.
 
-**Identidad visual.** La guía de Sas es la referencia para T01, T07, T10 y T37. Define lavanda profundo `#514477` para marca y navegación, salmón cálido `#E99A89` para acciones, marfil `#F8F4EF` como fondo y carbón `#34343B` para texto. Recomienda Sora para el wordmark Mom², Plus Jakarta Sans para títulos e Inter para texto y datos. La demo aplica la paleta y las tres tipografías locales. El equipo documentó el primer uso, la comparación y el caso sin coincidencias en [las pantallas verificadas](./brand/validacion.md). [Guía visual completa · GitHub #40](https://github.com/AlejandroChavezA/Mom-squared/issues/40)
+**Identidad visual.** La guía de Sas es la referencia para T01, T07, T10 y T37. Define lavanda profundo `#514477` para marca y navegación, salmón cálido `#E99A89` para acciones, marfil `#F8F4EF` como fondo y carbón `#34343B` para texto. El [logo de la app](./brand-mark.svg) muestra la m² bajo un techo coral. La demo usa Plus Jakarta Sans para títulos e Inter para texto y datos. El equipo documentó el primer uso, la comparación y el caso sin coincidencias en [las pantallas verificadas](./brand/validacion.md). [Guía visual completa · GitHub #40](https://github.com/AlejandroChavezA/Mom-squared/issues/40)
 
 ### Entrega de hoy · sábado 28 de noviembre, 19:00 de Chihuahua
 

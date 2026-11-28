@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "scheme": "momsquared",
     "userInterfaceStyle": "light",
-    "icon": "./brand/app-512.png",
+    "icon": "./brand/app-1024.png",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "mx.momsquared.app",

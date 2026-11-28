@@ -44,4 +44,4 @@ Para ejecutar el servidor por separado usa `npm run server`. El modo individual 
 | `node qa/etapas.mjs` | Cambio de etapa durante un cumpleaños, corrección familiar e historial de cuidado en las herramientas web. |
 | `npm run export` | Paquetes de producción para iOS, Android y web en la carpeta local `dist/`. |
 
-Los [criterios de las tareas](./BACKLOG.md), la [guía de prueba con familias](./brand/validacion.md) y las [propuestas de logo](./brand/propuestas-logo/README.md) están en el repositorio. La guía identifica el ensayo ficticio y conserva un registro para la futura sesión con una mamá.
+El [logo de la app](./brand-mark.svg) es una m minúscula bajo un techo coral, con un ² a la derecha. Los [criterios de las tareas](./BACKLOG.md) y la [guía de prueba con familias](./brand/validacion.md) están en el repositorio. La guía identifica el ensayo ficticio y conserva un registro para la futura sesión con una mamá.

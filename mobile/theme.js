@@ -14,14 +14,12 @@ export const palette = {
   tint: '#EEEBF5',
 };
 export const fonts = {
-  logo: 'MomSora',
   heading: 'MomJakarta',
   body: 'MomInter',
   strong: 'MomInterSemiBold',
 };
-// Sora and Jakarta use the notices in /fonts. This Inter TTF release has its own copyright notice.
+// Jakarta uses the notice in /fonts. This Inter TTF release has its own copyright notice.
 const fontAssets = {
-  MomSora: require('./assets/fonts/Sora-SemiBold.ttf'),
   MomJakarta: require('./assets/fonts/PlusJakartaSans-Bold.ttf'),
   MomInter: require('./assets/fonts/Inter-Regular.ttf'),
   MomInterSemiBold: require('./assets/fonts/Inter-SemiBold.ttf'),

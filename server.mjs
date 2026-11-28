@@ -18,7 +18,7 @@ const backgroundPush = createPushService();
 const publicFiles = [
   'index.html', 'styles.css', 'hero.jpg', 'app.js', 'planner.js', 'demo-data.js',
   'manifest.webmanifest','brand/app-192.png','brand/app-512.png',
-  'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css', 'fonts/sora.woff2',
+  'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css',
   'fonts/plus-jakarta-sans.woff2', 'fonts/inter.woff2',
   'growth.js', 'growth-web.js', 'growth.css', 'family/entry.js', 'family/household.js', 'family/voice.js', 'family/push-client.js', 'family/reminders.js', 'family/family.css',
   'school/ui.js', 'school/notices.js', 'school/school.css', 'extras/family.js',

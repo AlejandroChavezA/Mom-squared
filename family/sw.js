@@ -12,9 +12,9 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-const cacheName = 'mom2-shell-2026-11-28-v4';
+const cacheName = 'mom2-shell-2026-11-28-v5';
 const shell = ['/', '/app.js','/styles.css','/planner.js','/demo-data.js','/hero.jpg','/brand-mark.svg',
-  '/fonts/fonts.css','/fonts/inter.woff2','/fonts/sora.woff2','/fonts/plus-jakarta-sans.woff2',
+  '/fonts/fonts.css','/fonts/inter.woff2','/fonts/plus-jakarta-sans.woff2',
   '/brand/welcome.js','/family/family.css','/family/entry.js','/growth.js','/growth-web.js','/growth.css','/family/household.js','/family/voice.js','/family/reminders.js','/family/push-client.js','/manifest.webmanifest','/brand/app-192.png','/brand/app-512.png',
   '/school/ui.js','/school/notices.js','/school/school.css','/extras/family.js','/extras/model.js','/extras/extra.css'];
 self.addEventListener('install', event => event.waitUntil((async () => {

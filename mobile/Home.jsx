@@ -3,7 +3,7 @@ import {Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimen
 import {STAGES} from '../growth.js';
 import {fonts, palette} from './theme';
 
-const brandMark = require('../brand/app-192.png');
+const brandMark = require('../brand/logo-m2.png');
 const stageArt = {
   bebe: require('../hero.jpg'),
   'primera-infancia': require('./assets/etapas/primeras-rutinas.png'),
@@ -84,10 +84,8 @@ export default function Home({child, stage, onAction, onProfile, childrenList = 
     showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
     <View style={[styles.page, landscape && styles.pageWide]}>
       <View style={styles.topbar}>
-        <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel="Mom al cuadrado">
-          <Image source={brandMark} accessible={false} style={styles.mark}/>
-          <Text accessible={false} allowFontScaling={false} style={styles.wordmark}>Mom</Text>
-          <Text accessible={false} allowFontScaling={false} style={styles.exponent}>2</Text>
+        <View accessible accessibilityRole="image" accessibilityLabel="Mom al cuadrado">
+          <Image source={brandMark} accessible={false} resizeMode="contain" style={[styles.mark, landscape && styles.markWide]}/>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir mi perfil" onPress={onProfile}
           style={({pressed}) => [styles.profile, pressed && styles.pressed]}>
@@ -174,10 +172,8 @@ const styles = StyleSheet.create({
   page:{width:'100%', maxWidth:1120, paddingHorizontal:18, paddingTop:12, paddingBottom:32},
   pageWide:{paddingHorizontal:36, paddingTop:18, paddingBottom:44},
   topbar:{flexDirection:'row', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10, marginBottom:22},
-  brand:{flexDirection:'row', alignItems:'center', height:48},
-  mark:{width:34, height:34, marginRight:6},
-  wordmark:{fontFamily:fonts.logo, fontSize:31, lineHeight:42, color:palette.lavender, letterSpacing:-2.35},
-  exponent:{alignSelf:'flex-start', marginTop:5, marginLeft:1, fontFamily:fonts.logo, fontSize:15, lineHeight:21, color:palette.lavender},
+  mark:{width:48, height:33},
+  markWide:{width:56, height:38},
   profile:{minHeight:44, paddingHorizontal:14, flexDirection:'row', gap:7, alignItems:'center', justifyContent:'center', borderWidth:1, borderColor:'#D9D1DD', backgroundColor:palette.surface, borderRadius:24},
   profileLabel:{fontFamily:fonts.strong, color:palette.lavender, fontSize:13},
   childOptions:{flexDirection:'row', gap:8, paddingBottom:14},

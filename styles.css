@@ -13,7 +13,6 @@
   --tint: #eeebf5;
   --plum: #3f355d;
   --shadow: 0 4px 18px rgb(66 50 83 / 4%);
-  --wordmark: "Sora", sans-serif;
   --display: "Plus Jakarta Sans", system-ui, sans-serif;
   --body: "Inter", system-ui, sans-serif;
   font-family: var(--body);
@@ -45,9 +44,8 @@ h3 { font-weight: 680; }
 .sidebar, .topbar-title { display: none; }
 .main { width: 100%; min-width: 0; margin: 0 auto; padding: 0 1rem calc(6.4rem + env(safe-area-inset-bottom)); }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 4.6rem; gap: 1rem; }
-.brand { display: inline-flex; align-items: center; justify-self: start; gap: .43rem; min-height: 44px; color: var(--lavender); padding: 0; font: 660 2.02rem/1 var(--wordmark); letter-spacing: -.10em; }
-.brand sup { display: inline-block; vertical-align: top; margin: .04em 0 0 .1em; font: 750 .45em/1 var(--wordmark); letter-spacing: -.06em; }
-.brand-mark { display: block; width: 2.05rem; height: 2.05rem; }
+.brand { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: 0; }
+.brand-mark { display: block; width: 3rem; height: auto; }
 .demo-label { display: inline-flex; align-items: center; gap: .43rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .36rem .64rem; font-size: .72rem; font-weight: 570; line-height: 1.35; }
 .demo-label > span { flex: none; width: .42rem; height: .42rem; border-radius: 100%; background: var(--lilac); }
 .view { display: block; min-width: 0; }
@@ -163,8 +161,8 @@ input:disabled { opacity: .64; }
 @media (min-width: 800px) {
   .app-shell { display: grid; grid-template-columns: clamp(12rem,18vw,15.5rem) minmax(0,1fr); }
   .sidebar { align-self: start; position: sticky; top: 0; display: flex; flex-direction: column; height: 100svh; overflow-y: auto; padding: 2rem .85rem 1.25rem; border-right: 1px solid var(--line); background: #f1eef3; }
-  .sidebar .brand { align-self: flex-start; margin-inline: .65rem; font-size: 2.42rem; }
-  .sidebar .brand-mark { width: 2.35rem; height: 2.35rem; }
+  .sidebar .brand { align-self: flex-start; margin-inline: .65rem; }
+  .sidebar .brand-mark { width: 3.5rem; }
   .side-nav { display: grid; margin-top: 3rem; gap: .4rem; }
   .nav-link, .profile-nav { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.8rem; text-align: left; border-radius: .78rem; color: var(--muted); font-size: .94rem; font-weight: 610; }
   .nav-link { padding: .78rem 1rem; }
