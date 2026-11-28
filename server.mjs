@@ -5,7 +5,7 @@ import {mkdtemp, readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readSchedule} from './ai/schedule.mjs';
+import {readSchedule} from './si/schedule.mjs';
 import {handleSchoolOCR} from './school/ocr.mjs';
 import {handleSchoolInterpret} from './school/interpret.mjs';
 import {sameOrigin} from './school/native.mjs';
@@ -49,7 +49,7 @@ function run(file, args, input, timeout) {
 }
 
 async function initModel() {
-  if (process.env.MOM2_AI_MODE === 'rules') {
+  if (process.env.MOM2_SI_MODE === 'rules') {
     status = rulesStatus('Las reglas de la demo están seleccionadas.');
     return;
   }
@@ -61,7 +61,7 @@ async function initModel() {
     temporaryBuild = await mkdtemp(join(tmpdir(), 'mom2-model-'));
     binary = join(temporaryBuild, 'interpreter');
     await run('/usr/bin/xcrun', ['swiftc', '-module-cache-path', join(temporaryBuild, 'modules'),
-      join(root, 'ai/LocalInterpreter.swift'), '-o', binary], '', 45000);
+      join(root, 'si/LocalInterpreter.swift'), '-o', binary], '', 45000);
     const probe = JSON.parse(await run(binary, ['status'], '', 5000));
     status = probe.available ? {mode: 'model', reason: 'Modelo local de Apple disponible en español.'}
                              : rulesStatus(probe.reason || 'Modelo de Apple no disponible.');

@@ -69,7 +69,7 @@ test('la interpretación del modelo exige una cita literal y conserva la puerta 
   const indirect='El lunes corresponde uniforme de gala.';
   const right=analyze(indirect,{selection:{mode:'model',kind:'encargo',quote:indirect}});
   assert.equal(right.instruction,indirect);
-  assert.equal(right.mode,'modelo local');
+  assert.equal(right.mode,'alfre.si');
   assert.equal(analyze(indirect,{selection:{mode:'model',kind:'salida',quote:'Puerta D'}}).mode,'lectura por reglas');
   assert.equal(analyze('Mañana la salida será por la puerta A. La salida será por la puerta B.').uncertain,true);
 });

@@ -149,7 +149,7 @@ export function mountSchool(container, context) {
     }
     renderReview(draft);
   }, 'primary-button'),voice);
-  panel.append(title,field('Mensaje original',text),el('p','Al revisar el mensaje, se envía al servidor de la demo para interpretarlo.'),sourceField,field('Fecha en que se envió el aviso',received),controls,noticeStatus,draftArea);
+  panel.append(title,field('Mensaje original',text),el('p','Al revisar el mensaje, lo envías al servidor de Mom² para que alfre.si lo interprete.'),sourceField,field('Fecha en que se envió el aviso',received),controls,noticeStatus,draftArea);
   wrapper.append(panel,notesArea);
   container.replaceChildren(wrapper);
   attachDictation(text,voice);

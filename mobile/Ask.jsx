@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { DAYS } from '../demo-data.js';
-import { readSchedule } from '../ai/schedule.mjs';
+import { readSchedule } from '../si/schedule.mjs';
 import { backendURL } from './backend';
 import { Action, layout } from './Settings';
 import { palette as p } from './theme';
@@ -59,7 +59,7 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
           changes,
           source:
             parsed.mode === 'model'
-              ? 'Interpretado con el modelo de Apple.'
+              ? 'alfre.si interpretó este horario.'
               : 'Interpretado con las reglas de horarios.',
         });
         return;
@@ -110,14 +110,14 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={layout.scroll}>
       <Action onPress={onBack}>‹ Volver a Hoy</Action>
       <Text accessibilityRole="header" style={layout.heading}>
-        Preguntar a Mom²
+        Hablar con alfre.si
       </Text>
       <Text style={layout.muted}>
-        {member.profile.childName} · {stage.title}
+        La SI de Mom² · {member.profile.childName} · {stage.title}
       </Text>
       <TextInput
         multiline
-        accessibilityLabel="Tu pregunta"
+        accessibilityLabel="Tu pregunta para alfre.si"
         placeholder="¿Qué sigue en esta etapa?"
         placeholderTextColor={p.muted}
         value={value}
@@ -129,7 +129,7 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
         style={[layout.input, { minHeight: 95, textAlignVertical: 'top' }]}
       />
       <Action primary onPress={ask}>
-        {busy ? 'Revisando…' : 'Revisar mi pregunta'}
+        {busy ? 'Revisando…' : 'Enviar pregunta'}
       </Action>
       {!!result && (
         <View style={layout.card}>

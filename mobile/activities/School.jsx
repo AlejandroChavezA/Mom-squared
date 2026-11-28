@@ -254,11 +254,11 @@ export function Notices({ member, childrenProfiles, onUpdate }) {
         </Button>
         {!!canUseModel && (
           <Button onPress={askModel} disabled={!text.trim()}>
-            Interpretar con IA
+            Interpretar con alfre.si
           </Button>
         )}
       </View>
-      {!!canUseModel && <Copy muted>Al elegir IA, el texto se procesa en el servidor de Mom².</Copy>}
+      {!!canUseModel && <Copy muted>Al elegir alfre.si, el texto del aviso se envía al servidor de Mom² para interpretarlo.</Copy>}
       {draft?.evidence && !draft.question && (
         <View style={ui.quote}>
           <Copy muted>Frase de origen</Copy>

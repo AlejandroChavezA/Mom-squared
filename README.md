@@ -1,6 +1,6 @@
 # Mom²
 
-Mom² ayuda a una mamá a decidir qué atender hoy según la etapa de cada hija o hijo. Es una app de Expo para iOS, Android y web, en español de México. El perfil inicial de Leo y las tres guarderías son ejemplos ficticios de Chihuahua.
+Mom² ayuda a una mamá a decidir qué atender hoy según la etapa de cada hija o hijo. **alfre.si** es la SI de Mom². Interpreta cambios de horario y avisos escolares, y le pide a la mamá que confirme los cambios antes de guardarlos. Es una app de Expo para iOS, Android y web, en español de México. El perfil inicial de Leo y las tres guarderías son ejemplos ficticios de Chihuahua.
 
 | Hoy a los seis meses | Hoy a los ocho años |
 | --- | --- |
@@ -30,9 +30,11 @@ El recorrido cubre primer año, primera infancia, transición al kínder, preesc
 
 La interfaz nativa incluye perfiles, prioridades, horarios, preparación de salidas, juegos, listas escolares, avisos con confirmación y relevo. Para los recordatorios del teléfono, la mamá concede permiso desde el perfil. El dispositivo programa los avisos con fecha futura. Al corregir o silenciar uno, se actualiza la programación.
 
-Las pantallas de herramientas se abren dentro de la app y comparten el perfil activo. Allí se puede dictar, leer una captura escolar, compartir un encargo revocable y probar el experimento independiente de **ENCAJE**. En Mac compatible, el servidor puede usar Apple Intelligence, Vision y el modelo de voz en español instalado. Cuando no está disponible el modelo de interpretación, la entrada escrita y las reglas locales permiten continuar. Las fotos y el audio solo se procesan cuando la mamá usa esas funciones.
+Las pantallas de herramientas se abren dentro de la app y comparten el perfil activo. Allí se puede dictar, leer una captura escolar, compartir un encargo revocable y probar el experimento independiente de **ENCAJE**. En Mac compatible, el servidor puede usar el modelo de lenguaje local de Apple, Vision y el modelo de voz en español instalado. Cuando no está disponible el modelo de interpretación, la entrada escrita y las reglas locales permiten continuar. Las fotos y el audio solo se procesan cuando la mamá usa esas funciones.
 
 Para ejecutar el servidor por separado usa `npm run server`. El modo individual escucha en `127.0.0.1:4173`. El arranque de desarrollo con Expo también permite entrar por la red local. En una compilación distribuida, configura `EXPO_PUBLIC_API_URL` con la dirección HTTPS del servidor antes de compilar. Para incrustar las herramientas desde Expo Web en otro dominio, el servidor requiere `MOM2_WEB_ORIGIN` con el origen exacto de esa web. En móvil, las actividades por etapa funcionan también sin ese servidor. Un encargo compartido necesita que quien lo recibe tenga acceso a la misma dirección.
+
+Para probar cómo responde alfre.si cuando el modelo está desconectado, arranca el servidor con `MOM2_SI_MODE=rules npm run server`.
 
 ## Verificar un cambio
 

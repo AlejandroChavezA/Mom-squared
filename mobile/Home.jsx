@@ -136,10 +136,10 @@ export default function Home({child, stage, onAction, onProfile, childrenList = 
         </View>
       </View>
 
-      <Pressable accessibilityRole="button" accessibilityLabel="Preguntar a Mom²"
+      <Pressable accessibilityRole="button" accessibilityLabel="Hablar con alfre.si" accessibilityHint="Abre la SI de Mom² para consultar la etapa o el horario de tu familia."
         onPress={() => onAction('preguntar')} style={({pressed}) => [styles.ask, pressed && styles.pressed]}>
         <View style={styles.askIcon}><Icon name="escuela" size={21} color={palette.ivory}/></View>
-        <Text style={styles.askLabel}>Preguntar a Mom²</Text><Icon name="chevron" size={17}/>
+        <Text style={styles.askLabel}>Hablar con alfre.si</Text><Icon name="chevron" size={17}/>
       </Pressable>
 
       <Text accessibilityRole="header" style={styles.sectionHeading}>Para hoy</Text>

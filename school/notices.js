@@ -73,7 +73,7 @@ export function analyzeNotice({text, child, children = [child], receivedOn = loc
     childId: child.id, childMatch: attribution(original, children, child.id), original, source, receivedOn,
     question: !evidence && (/[¿?]/.test(original) || (grounded && selection.kind === 'pregunta')), evidence, kind,
     uncertain: Boolean(grounded && selection.kind === 'incierto') || new Set(statements.map(extractGate).filter(Boolean)).size > 1,
-    mode: grounded ? 'modelo local' : 'lectura por reglas',
+    mode: grounded ? 'alfre.si' : 'lectura por reglas',
     date: extractDay(evidence || original, receivedOn), gate: kind === 'salida' ? extractGate(evidence) : '',
     instruction: evidence, correction: /correcci[oó]n|se corrige|cambi[óoa]|ahora|en lugar de/i.test(evidence),
   };

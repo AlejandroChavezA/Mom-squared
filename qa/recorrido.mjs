@@ -84,6 +84,7 @@ try {
   await page.getByLabel('Pregunta pendiente').fill('Preguntar por la clase de música');
   await page.getByRole('button',{name:'Guardar pregunta',exact:true}).click();
   await page.reload();
+  await page.getByLabel('Pregunta pendiente').waitFor({state:'visible'});
   assert.equal(await page.getByLabel('Pregunta pendiente').inputValue(),'Preguntar por la clase de música');
   await page.getByRole('button',{name:'Borrar pregunta'}).click();
   await page.getByRole('button',{name:'Olvidar el último asunto'}).click();

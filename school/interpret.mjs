@@ -21,7 +21,7 @@ export async function handleSchoolInterpret(req,res) {
     payload=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {return json(400,{error:'Revisa el mensaje.'});}
   if (typeof payload?.text!=='string' || !payload.text.trim() || payload.text.length>5000) return json(400,{error:'Revisa el mensaje.'});
-  if (process.platform!=='darwin' || busy || process.env.MOM2_AI_MODE==='rules') return json(200,{mode:'rules'});
+  if (process.platform!=='darwin' || busy || process.env.MOM2_SI_MODE==='rules') return json(200,{mode:'rules'});
   busy=true;
   try {
     const binary=await localTool('./Interpret.swift');

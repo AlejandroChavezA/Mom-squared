@@ -369,7 +369,7 @@ function presentProposal(changes, mode) {
   box.append(actions);
   $('#interpretation').hidden = false;
   $('#interpretation').replaceChildren(box);
-  $('#ask-status').textContent = mode === 'model' ? 'Interpretado con el modelo local.' : 'Interpretado con las reglas de la demo.';
+  $('#ask-status').textContent = mode === 'model' ? 'alfre.si interpretó tu consulta con el modelo local.' : 'Interpretado con las reglas de la demo.';
 }
 
 function growthNavigate(id) { openGrowthAction(id,visit,renderFamily); }

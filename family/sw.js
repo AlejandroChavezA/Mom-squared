@@ -12,7 +12,7 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-const cacheName = 'mom2-shell-2026-11-28-v5';
+const cacheName = 'mom2-shell-2026-11-28-v6';
 const shell = ['/', '/app.js','/styles.css','/planner.js','/demo-data.js','/hero.jpg','/brand-mark.svg',
   '/fonts/fonts.css','/fonts/inter.woff2','/fonts/plus-jakarta-sans.woff2',
   '/brand/welcome.js','/family/family.css','/family/entry.js','/growth.js','/growth-web.js','/growth.css','/family/household.js','/family/voice.js','/family/reminders.js','/family/push-client.js','/manifest.webmanifest','/brand/app-192.png','/brand/app-512.png',

@@ -30,7 +30,7 @@ func run() async {
     let reason: String
     switch model.availability {
     case .unavailable(.appleIntelligenceNotEnabled):
-        reason = "Apple Intelligence está desactivado."
+        reason = "El modelo local de Apple está desactivado."
     case .unavailable(.deviceNotEligible):
         reason = "Este dispositivo no admite el modelo de Apple."
     case .unavailable(.modelNotReady):
