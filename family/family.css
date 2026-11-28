@@ -1,0 +1,16 @@
+.family-sections { display: grid; gap: 1rem; margin: 1rem 0; }
+.family-card { background: var(--surface, #fff); color: #34343b; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid #d9d3df; border-radius: 1.35rem; }
+.family-card h2 { margin: 0 0 .65rem; }
+.family-card label { display: grid; gap: .35rem; font-weight: 600; }
+.family-card select, .family-card input { max-width: 100%; min-height: 44px; border: 1px solid #8275a8; border-radius: .65rem; padding: .42rem .65rem; background: #fff; }
+.family-card details { margin-top: .7rem; }
+.family-card summary { cursor: pointer; padding: .55rem 0; font-weight: 650; }
+.family-row, .dictation-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.family-row { margin-top: .75rem; }
+.family-card form { display: grid; gap: .6rem; margin-top: .5rem; }
+.dictation-controls { font-size: .82rem; color: #514966; }
+.dictation-controls small { font-size: .75rem; }
+.family-note { font-size: .9rem; color: #514966; }
+.family-card [role=status]:empty { display:none; }
+.family-card ul { padding-left: 1.35rem; }
+.family-sections > * { min-width: 0; }

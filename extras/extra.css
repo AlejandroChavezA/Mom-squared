@@ -1,0 +1,42 @@
+.extra-list, #offers { display:grid; gap:.9rem; min-width:0; }
+.extra-list > *, .extra-page > *, .extra-row, .extra-detail { min-width:0; overflow-wrap:anywhere; }
+.extra-detail summary, .extra-offer summary { color:#514477; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; font-weight:700; line-height:1.45; padding:.35rem 0; min-height:2.75rem; align-content:center; }
+.extra-detail summary { font-size:1.08rem; }
+.extra-detail summary::marker, .extra-offer summary::marker { color:#514477; }
+.extra-inside { display:grid; gap:.9rem; margin-top:.65rem; }
+.extra-inside p, .extra-page p { line-height:1.56; }
+.extra-inside form { display:grid; justify-items:start; gap:.65rem; }
+.extra-inside .field-grid, .extra-page .field-grid { width:100%; margin:.2rem 0 .6rem; }
+.extra-inside [hidden], .extra-page [hidden] { display:none !important; }
+.extra-inside [role=status]:empty, .extra-page [role=status]:empty, .extra-inside ul:empty { display:none; }
+.extra-inside li { margin:.3rem 0 .3rem 1.2rem; }
+.extra-source, .extra-row p, .extra-result blockquote { color:#504b57; font-size:.9em; }
+.extra-activity { display:flex; align-items:center; gap:1rem; }
+.extra-picture { position:relative; flex:0 0 4.7rem; height:4.7rem; border-radius:1rem; overflow:hidden; background:#F5D5C9; }
+.extra-picture::before, .extra-picture::after { position:absolute; content:""; display:block; }
+.extra-picture.mirada::before, .extra-picture.mirada::after { width:1.7rem; height:2.4rem; border:.18rem solid #514477; border-radius:60% 60% 48% 48%; top:1.1rem; background:radial-gradient(circle at 70% 45%,#514477 .13rem,transparent .15rem); left:.5rem; }
+.extra-picture.mirada::after { left:2.5rem; transform:scaleX(-1); }
+.extra-picture.pelota::before { width:2.75rem; height:2.75rem; border-radius:50%; background:linear-gradient(145deg,#8275a8 44%,#514477 45% 51%,#e99a89 52%); top:.65rem; left:1rem; }
+.extra-picture.pelota::after { width:3.7rem; height:1.6rem; background:#514477; bottom:.38rem; left:.5rem; border-radius:.2rem .2rem .5rem .5rem; }
+.extra-picture.taza::before { width:2.7rem; height:1.65rem; border-radius:.12rem .12rem 1.35rem 1.35rem; top:2.1rem; left:.65rem; background:#514477; }
+.extra-picture.taza::after { width:.24rem; height:2.45rem; background:#8275a8; top:.65rem; left:2.98rem; transform:rotate(33deg); border-radius:100%; box-shadow:0 -.35rem 0 .09rem #8275a8; }
+.extra-picture.torre::before { width:2.8rem; height:1.1rem; background:#514477; bottom:.6rem; left:.95rem; border-radius:.16rem; }
+.extra-picture.torre::after { width:2rem; height:.95rem; background:#8275a8; bottom:1.78rem; left:1.25rem; border-radius:.14rem; box-shadow:.2rem -1.02rem 0 -.06rem #e99a89; }
+.extra-picture.libro::before, .extra-picture.libro::after { background:#f8f4ef; border:.16rem solid #514477; border-radius:.18rem; width:1.4rem; height:2.15rem; left:.85rem; top:1.2rem; transform:skewY(12deg); }
+.extra-picture.libro::after { left:2.4rem; transform:skewY(-12deg); }
+.extra-row, .extra-result { border-top:1px solid #ded8e2; padding:.8rem 0; }
+.extra-row label { display:grid; gap:.32rem; }
+.extra-row input { min-width:0; width:100%; padding:.5rem; }
+.extra-row button:not(:last-child) { margin-right:.6rem; }
+.extra-lab { padding:.8rem .2rem; color:#514477; font-weight:600; text-underline-offset:.2em; }
+.extra-page { width:min(46rem,100%); padding:1.5rem clamp(1rem,5vw,3rem) 3rem; margin:auto; display:grid; gap:1.3rem; }
+.extra-page .form-card { display:grid; gap:.65rem; justify-items:start; }
+.extra-page .extra-offer { display:block; }
+.extra-page .field-grid label { width:100%; }
+.extra-page .extra-heading h1 { color:#514477; font-size:clamp(1.9rem,6vw,3.3rem); }
+.extra-heading p { max-width:44em; }
+.extra-result blockquote { margin:.3rem 0 0; border-left:3px solid #8275a8; padding-left:.75rem; }
+.extra-offer > strong { display:inline-block; margin:.6rem 0; color:#514477; }
+.extra-page .extra-offer + .extra-offer {margin-top:.8rem;}
+.extra-page h3, .extra-list h3 { font-size:1.05rem; }
+@media (max-width:25rem) { .extra-activity { align-items:flex-start; } .extra-picture { flex-basis:3.5rem; height:3.5rem; } }

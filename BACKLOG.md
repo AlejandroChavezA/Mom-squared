@@ -4,7 +4,7 @@ Mom² ayuda a una mamá a saber qué sigue para su hijo. La primera versión deb
 
 **Primer corte.** Web móvil en español de México, enfocada en Chihuahua. El perfil, las guarderías, los horarios y los trayectos de la demo son ficticios. La columna «Depende de» permite repartir el trabajo por frente.
 
-**Identidad visual.** La guía de Sas es la referencia para T01, T07, T10 y T37. Define lavanda profundo `#514477` para marca y navegación, salmón cálido `#E99A89` para acciones, marfil `#F8F4EF` como fondo y carbón `#34343B` para texto. Recomienda Sora para el wordmark Mom², Plus Jakarta Sans para títulos e Inter para texto y datos. La demo local aún usa verde y títulos serif. La revisión de presentación debe comprobar la transición en móvil y escritorio. [Guía visual completa · GitHub #40](https://github.com/AlejandroChavezA/Mom-squared/issues/40)
+**Identidad visual.** La guía de Sas es la referencia para T01, T07, T10 y T37. Define lavanda profundo `#514477` para marca y navegación, salmón cálido `#E99A89` para acciones, marfil `#F8F4EF` como fondo y carbón `#34343B` para texto. Recomienda Sora para el wordmark Mom², Plus Jakarta Sans para títulos e Inter para texto y datos. La demo aplica la paleta y las tres tipografías locales. El equipo documentó el primer uso, la comparación y el caso sin coincidencias en [las pantallas verificadas](./brand/validacion.md). [Guía visual completa · GitHub #40](https://github.com/AlejandroChavezA/Mom-squared/issues/40)
 
 ### Entrega de hoy · sábado 28 de noviembre, 19:00 de Chihuahua
 
@@ -16,7 +16,7 @@ Mom² ayuda a una mamá a saber qué sigue para su hijo. La primera versión deb
 | 18:20–18:40 | Corregir fallas que impidan presentar y ensayar el recorrido. | El equipo puede repetirlo desde el estado inicial y explicar de dónde sale la recomendación. |
 | 18:40–19:00 | Reservar margen para preparar la entrega y abrir la copia que se va a presentar. | La demo funciona desde el equipo de presentación y tiene arranque local de respaldo. |
 
-Los horarios son topes para tomar decisiones. Si el recorrido queda verificado antes, el tiempo restante queda disponible para ensayar. Cartilla, avisos y relevo permanecen en la segunda entrega.
+Los horarios son topes para tomar decisiones. Si el recorrido queda verificado antes, el tiempo restante queda disponible para ensayar. La cartilla se mantiene en la segunda entrega. La pestaña Familia permite probar los avisos escolares y el relevo.
 
 ## 1. Hackathon · Un recorrido que funciona de principio a fin
 
@@ -24,7 +24,7 @@ Los horarios son topes para tomar decisiones. Si el recorrido queda verificado a
 
 | Tarea | Frente | Depende de | Lista cuando… |
 |---|---|---|---|
-| ☐ T01 · Cerrar el guion y dibujar tres pantallas | Producto y diseño | — | Hay bocetos de bienvenida, **Hoy con Leo** y comparación de guarderías. Incluyen el primer uso y el caso donde ninguna opción alcanza. |
+| ☑ T01 · Cerrar el guion y dibujar tres pantallas | Producto y diseño | — | Hay bocetos de bienvenida, **Hoy con Leo** y comparación de guarderías. Incluyen el primer uso y el caso donde ninguna opción alcanza. |
 | ☑ T02 · Levantar la aplicación móvil web | Ingeniería | — | Se elige el stack, se separan claves del código y un comando documentado arranca la app desde un checkout limpio. Se puede navegar desde un teléfono o una ventana móvil. |
 | ☑ T03 · Definir datos y preparar ejemplos | Datos | T01 | Hay un perfil ficticio, tres guarderías, horarios por día, trayectos de ejemplo y una ficha oficial de requisitos. Cada dato conserva procedencia, fecha y estado de confirmación. Los ejemplos incluyen apertura tardía y cupo desconocido. |
 | ☑ T04 · Crear y editar el perfil | App | T02, T03 | Mamá guarda apodo, fecha de nacimiento, zonas aproximadas y jornada por día. Puede corregir el martes, recargar y conservar el cambio. Puede empezar sin subir documentos. |
@@ -35,7 +35,7 @@ Los horarios son topes para tomar decisiones. Si el recorrido queda verificado a
 | ☑ T09 · Integrar la pantalla «Hoy» | App e IA | T04, T05, T07, T08 | Una petición lleva a una opción explicada y una acción que mamá puede hacer hoy. Puede marcarla, posponerla o corregir un dato. Repetir la petición no duplica el pendiente. |
 | ☐ T10 · Probar y preparar la demo | Todo el equipo | T09 | Otra persona completa el recorrido desde cero en móvil. Se prueba una frase nueva con el modelo real, caída del modelo, recarga, borrado de los datos de demo y cambio de un solo día. Hay enlace de prueba o ejecución local y una forma de reiniciar el ejemplo. |
 
-**Estado comprobado en esta Mac.** La demo se abre y el recorrido ya pasó una prueba de navegador en escritorio y móvil. La consulta en español tiene modelo local y respaldo por reglas. T01 tiene las tres vistas funcionales y arranca con Leo como ejemplo. En T07 se prueban el cupo publicado ficticio y el cupo por confirmar. T10 tiene verificación automática, queda el ensayo del equipo de presentación.
+**Estado comprobado en esta Mac.** La demo se abre y el recorrido ya pasó una prueba de navegador en escritorio y móvil. La consulta en español tiene modelo local y respaldo por reglas. T01 incluye bienvenida, las pantallas del recorrido y el caso sin coincidencias. En T07 se prueban el cupo publicado ficticio y el cupo por confirmar. T10 tiene verificación automática, queda el ensayo del equipo de presentación.
 
 **Orden de arranque.** Producto dibuja T01 mientras ingeniería inicia T02. En cuanto esté T03, se pueden repartir perfil e interfaz, interpretación de lenguaje y motor de compatibilidad. La primera integración empieza cuando T05 puede interpretar una frase y T06 puede responder con una razón verificable.
 
@@ -50,10 +50,10 @@ La cartilla amplía el recorrido de guardería. Avisos, relevo y cuento forman o
 | ☐ T11 · Fotografiar o capturar la cartilla | App | T02, T04 | La mamá carga una cartilla ficticia, puede recortar o repetir la foto y tiene alternativa de captura manual. Se ve a qué menor pertenece. |
 | ☐ T12 · Extraer anotaciones y pedir confirmación | IA y datos | T11 | Cada vacuna y fecha propuesta apunta al renglón de origen. Mamá puede corregir y guardar. Un sello borroso queda «por verificar» y sustituir la misma foto no crea otra dosis. |
 | ☐ T13 · Crear un recordatorio desde la cartilla | App | T09, T12 | Una fecha que mamá confirma crea un único aviso interno. Corregir la fecha actualiza ese aviso. Los campos ilegibles aparecen como preguntas para la siguiente visita. |
-| ☐ T14 · Convertir un aviso escolar en una acción | IA | T03, T04 | Al pegar texto o subir una captura, identifica menor, instrucción, fecha y frase de origen. Distingue una pregunta de un anuncio. Si entran versiones incompatibles sin resolución, pide aclaración. |
-| ☐ T15 · Aplicar correcciones sin duplicar pendientes | Ingeniería | T09, T14 | Si la escuela cambia la salida de la puerta A a la B, se actualiza la acción existente. El aviso original sigue consultable. Un mensaje reenviado o una referencia ambigua a otro hijo no modifica el plan por error. |
-| ☐ T16 · Generar «Relevo en 30 segundos» | App e IA | T15 | Mamá dice quién recoge al niño y recibe un borrador con la puerta vigente y los encargos pertinentes. Puede editar, copiar o compartir desde su teléfono. El destinatario puede leerlo sin cuenta ni acceso al expediente. |
-| ☐ T17 · Generar «Cuéntaselo conmigo» | IA y contenido | T14 | Mom² convierte hechos confirmados en un cuento breve en palabras familiares. Si la abuela recogerá al niño por primera vez, cuenta ese cambio sin inventar quién más irá o a qué hora volverá mamá. |
+| ☑ T14 · Convertir un aviso escolar en una acción | IA | T03, T04 | Al pegar texto o subir una captura, identifica menor, instrucción, fecha y frase de origen. Distingue una pregunta de un anuncio. Si entran versiones incompatibles sin resolución, pide aclaración. |
+| ☑ T15 · Aplicar correcciones sin duplicar pendientes | Ingeniería | T09, T14 | Si la escuela cambia la salida de la puerta A a la B, se actualiza la acción existente. El aviso original sigue consultable. Un mensaje reenviado o una referencia ambigua a otro hijo no modifica el plan por error. |
+| ☑ T16 · Generar «Relevo en 30 segundos» | App e IA | T15 | Mamá dice quién recoge al niño y recibe un borrador con la puerta vigente y los encargos pertinentes. Puede editar, copiar o compartir desde su teléfono. El destinatario puede leerlo sin cuenta ni acceso al expediente. |
+| ☑ T17 · Generar «Cuéntaselo conmigo» | IA y contenido | T14 | Mom² convierte hechos confirmados en un cuento breve en palabras familiares. Si la abuela recogerá al niño por primera vez, cuenta ese cambio sin inventar quién más irá o a qué hora volverá mamá. |
 | ☐ T18 · Aceptar notas de voz con una mano | App e IA | T05 | Grabar, cancelar, revisar transcripción y corregir funcionan en móvil. Si no hay permiso de micrófono, se puede escribir. Una nota puede alimentar el perfil o, cuando esté listo T14, un aviso escolar. |
 
 ## 3. Primera beta · Del recién nacido al preescolar
@@ -67,7 +67,7 @@ Construir primero los módulos que las entrevistas con mamás sitúen entre sus 
 | ☐ T21 · Buscar cerca de casa, empleo o trayecto | T20 | Compara la jornada completa usando tiempos de ruta, identifica si son estimaciones y funciona con zonas aproximadas. Si el servicio de mapas falla, conserva el directorio y la opción de ingresar tiempos manualmente. |
 | ☐ T22 · Escuelas y entrada a preescolar o kínder | T04, T08 | Usa fecha de nacimiento, localidad, ciclo y convocatoria oficial. Muestra escuelas cercanas, grado aplicable y fecha de preinscripción. Si aún no hay convocatoria publicada, permite guardar el interés. |
 | ☐ T23 · Vacunas por edad y seguimiento | T12, T13, T35 | Contrasta registros confirmados con el esquema oficial aplicable y versionado. Se distinguen dosis registradas, próximas según esquema y anotaciones por aclarar. Los casos de prueba y textos pasan revisión clínica antes del uso con familias. |
-| ☐ T24 · «Sus pequeños estrenos» y actividades | T04 | Cada etapa ofrece una ilustración, algo que mamá podría observar y un juego sencillo con fuente y rango orientativo. Ella puede guardar un recuerdo o cambiar de actividad. No se califica el desarrollo del niño. |
+| ☑ T24 · «Sus pequeños estrenos» y actividades | T04 | Cada etapa ofrece una ilustración, algo que mamá podría observar y un juego sencillo con fuente y rango orientativo. Ella puede guardar un recuerdo o cambiar de actividad. No se califica el desarrollo del niño. |
 | ☐ T25 · Guías de sueño y cuidado de la piel | T35 | La familia encuentra información revisada por etapa, criterios sobre productos y cuándo consultar. Cada ficha muestra fuente y última revisión. |
 | ☐ T26 · Primeros auxilios de acceso inmediato | T35 | Desde el inicio abre guías pediátricas validadas y, en México, la opción de llamar al 911. La ruta y el contenido esencial funcionan con el modelo de IA fuera de servicio. La mamá inicia la llamada. |
 | ☐ T27 · Varios hijos y permisos de avisos | T09, T15 | Cada documento, recordatorio y borrador pertenece al perfil correcto. Se puede elegir niño, silenciar o posponer avisos y activar notificaciones del teléfono de forma voluntaria. Cambiar una fecha cancela el aviso anterior. |
@@ -80,9 +80,9 @@ Estas funciones surgieron en la conversación. Su inclusión en una versión pos
 | Tarea | Depende de | Lista cuando… |
 |---|---|---|
 | ☐ T29 · Una comida para todos | T04, T35 | Con lo que hay en casa, tiempo y alimentos que la familia ya usa, propone una preparación familiar acorde con guías por etapa y respeta las restricciones que mamá confirma. |
-| ☐ T30 · ¿A qué hora empezamos a salir? | T04, T09 | Separa preparación y trayecto usando salidas que mamá elija guardar. Puede corregir el margen y comparar la estimación con la llegada real. |
-| ☐ T31 · ¿Cómo te echo la mano? | T09, T36 | Mamá comparte un enlace privado a tareas concretas. Dos personas no pueden tomar la misma tarea a la vez. Ella puede revocar el enlace y el destinatario solo ve lo necesario. |
-| ☐ T32 · Un ratito para mí | T04 | Mamá guarda algo suyo y puede retomarlo con el tiempo que tiene. «Tengo quince minutos» recupera dónde se quedó sin agregarle tareas vencidas. |
+| ☑ T30 · ¿A qué hora empezamos a salir? | T04, T09 | Separa preparación y trayecto usando salidas que mamá elija guardar. Puede corregir el margen y comparar la estimación con la llegada real. |
+| ☑ T31 · ¿Cómo te echo la mano? | T09, T36 | Mamá comparte un enlace privado a tareas concretas. Dos personas no pueden tomar la misma tarea a la vez. Ella puede revocar el enlace y el destinatario solo ve lo necesario. |
+| ☑ T32 · Un ratito para mí | T04 | Mamá guarda algo suyo y puede retomarlo con el tiempo que tiene. «Tengo quince minutos» recupera dónde se quedó sin agregarle tareas vencidas. |
 
 ## 5. Uso con familias reales · Calidad, privacidad y operación
 

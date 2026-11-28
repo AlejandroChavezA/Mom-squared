@@ -6,13 +6,26 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readSchedule} from './ai/schedule.mjs';
+import {handleSchoolOCR} from './school/ocr.mjs';
+import {handleSchoolInterpret} from './school/interpret.mjs';
+import {sameOrigin} from './school/native.mjs';
+import {handleHelp} from './extras/help-server.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const staticFiles = new Map(Object.entries({
-  '/': 'index.html', '/index.html': 'index.html', '/styles.css': 'styles.css', '/hero.jpg': 'hero.jpg',
-  '/app.js': 'app.js', '/planner.js': 'planner.js', '/demo-data.js': 'demo-data.js',
-}));
-const mime = {html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg'};
+const publicFiles = [
+  'index.html', 'styles.css', 'hero.jpg', 'app.js', 'planner.js', 'demo-data.js',
+  'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css', 'fonts/sora.woff2',
+  'fonts/plus-jakarta-sans.woff2', 'fonts/inter.woff2',
+  'family/household.js', 'family/voice.js', 'family/reminders.js', 'family/family.css',
+  'school/ui.js', 'school/notices.js', 'school/school.css', 'extras/family.js',
+  'extras/model.js', 'extras/extra.css', 'extras/ayuda.html', 'extras/ayuda.js',
+  'extras/encaje.html', 'extras/encaje.js', 'extras/encaje-model.js',
+];
+const staticFiles = new Map(publicFiles.map(file => ['/' + file, file]));
+staticFiles.set('/', 'index.html');
+staticFiles.set('/sw.js', 'family/sw.js');
+const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg',
+  svg: 'image/svg+xml', woff2: 'font/woff2' };
 const weekdays = new Set(['lun','mar','mie','jue','vie']);
 const rulesStatus = reason => ({mode: 'rules', reason});
 let binary;
@@ -115,12 +128,15 @@ async function interpret(text) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
     const route = (req.url || '').split('?')[0];
+    if (route === '/api/school/ocr') return await handleSchoolOCR(req, res);
+    if (route === '/api/school/interpret') return await handleSchoolInterpret(req, res);
+    if (await handleHelp(req, res, route)) return;
     if (route === '/api/interpret') {
       if (req.method !== 'POST') {res.setHeader('Allow', 'POST'); return json(res, 405, {error: 'Se requiere POST.'});}
-      if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) return json(res, 403, {error: 'Origen distinto.'});
+      if (!sameOrigin(req)) return json(res, 403, {error: 'Origen distinto.'});
       if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return json(res, 415, {error: 'Se requiere JSON.'});
       if (Number(req.headers['content-length']) > 8192) return json(res, 413, {error: 'Entrada demasiado grande.'});
       const body = await getPayload(req);
@@ -146,4 +162,5 @@ const server = http.createServer(async (req, res) => {
 server.headersTimeout = 10000;
 server.requestTimeout = 25000;
 const port = Number(process.env.PORT || 4173);
-server.listen(port, '127.0.0.1', () => console.log('Mom² en http://127.0.0.1:' + server.address().port));
+const host = process.env.HOST || '127.0.0.1';
+server.listen(port, host, () => console.log('Mom² en http://' + host + ':' + server.address().port));

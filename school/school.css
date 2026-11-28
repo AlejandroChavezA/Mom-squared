@@ -1,0 +1,15 @@
+.school-module, .school-saved, .school-panel, .school-review-form {display: grid; gap: 1rem; min-width: 0;}
+.school-module h3, .school-module h4, .school-module p {margin: 0;}
+.school-module details > summary {cursor: pointer; color: #514477; font-weight: 650; line-height: 1.6;}
+.school-module details[open] > summary {margin-bottom: .6rem;}
+.school-module .school-field {display: grid; gap: .4rem; min-width: 0; color: #34343b; font-weight: 600;}
+.school-module input:not([type=checkbox]), .school-module textarea, .school-module select {min-width: 0; width: 100%; max-width: 100%; padding: .65rem .8rem; border: 1px solid #8275a8; border-radius: .65rem; background: #fff; font: inherit; color: #34343b;}
+.school-module select {text-overflow: ellipsis;}
+.school-module .school-field[hidden], .school-module .school-status:empty, .school-review:empty, .school-saved:empty {display: none;}
+.school-module .school-check {display: flex; align-items: center; gap: .6rem; min-height: 44px;}
+.school-controls {display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;}
+.school-status {color: #514477;}
+.school-review-form, .school-action {border-top: 1px solid #d9d3e4; padding-top: .9rem;}
+.school-action {overflow-wrap: anywhere;}
+.school-action blockquote {margin: .25rem 0 .8rem; border-inline-start: 2px solid #8275a8; padding-inline-start: .75rem; white-space: pre-wrap;}
+.school-review-form > button {justify-self: start;}

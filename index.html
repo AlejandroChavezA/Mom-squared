@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f9f8f3">
+  <meta name="theme-color" content="#F8F4EF">
   <title>Mom² · Mi espacio</title>
+  <meta name="description" content="Un espacio para comparar guarderías, revisar tus próximos trámites y organizar el cuidado de tu familia.">
+  <link rel="icon" type="image/svg+xml" href="./brand-mark.svg">
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <script type="module" src="./brand/welcome.js"></script>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./family/family.css">
+  <link rel="stylesheet" href="./school/school.css">
+  <link rel="stylesheet" href="./extras/extra.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-flower" viewBox="0 0 40 40"><g fill="currentColor"><ellipse cx="20" cy="10" rx="5.4" ry="8.6"/><ellipse cx="20" cy="10" rx="5.4" ry="8.6" transform="rotate(60 20 20)"/><ellipse cx="20" cy="10" rx="5.4" ry="8.6" transform="rotate(120 20 20)"/><ellipse cx="20" cy="10" rx="5.4" ry="8.6" transform="rotate(180 20 20)"/><ellipse cx="20" cy="10" rx="5.4" ry="8.6" transform="rotate(240 20 20)"/><ellipse cx="20" cy="10" rx="5.4" ry="8.6" transform="rotate(300 20 20)"/></g><circle cx="20" cy="20" r="3.6" fill="#fff1d6"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.2 5.2l1.5 1.5m10.6 10.6 1.5 1.5m0-13.6-1.5 1.5M6.7 17.3l-1.5 1.5"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m2.8 10.4 9.2-7.5 9.2 7.5M5.2 9v11h13.6V9M10 20v-5h4v5"/><path d="M10.5 10.2h3"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.5 20c.7-3.4 3.5-5.7 7.5-5.7s6.8 2.3 7.5 5.7"/></symbol>
@@ -25,10 +31,11 @@
   <a href="#main" class="skip-link">Ir al contenido</a>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Menú principal">
-      <button class="brand" type="button" data-nav="hoy" aria-label="Mom², ir a Hoy"><svg class="brand-mark" aria-hidden="true"><use href="#i-flower"/></svg><span>Mom<sup>2</sup></span></button>
+      <button class="brand" type="button" data-nav="hoy" aria-label="Mom², ir a Hoy"><img class="brand-mark" src="./brand-mark.svg" width="48" height="48" alt=""><span>Mom<sup>2</sup></span></button>
       <nav class="side-nav" aria-label="Navegación principal">
         <button type="button" data-nav="hoy" class="nav-link active" aria-current="page"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><span>Hoy</span></button>
         <button type="button" data-nav="guarderias" class="nav-link"><svg aria-hidden="true" class="icon"><use href="#i-home"/></svg><span>Guarderías</span></button>
+        <button type="button" data-nav="familia" class="nav-link"><svg aria-hidden="true" class="icon"><use href="#i-list"/></svg><span>Familia</span></button>
       </nav>
       <div class="sidebar-foot"><button type="button" class="profile-nav" data-nav="perfil"><span class="avatar"><svg aria-hidden="true" class="icon"><use href="#i-person"/></svg></span><span>Mi perfil</span><svg aria-hidden="true" class="icon end-icon"><use href="#i-chevron"/></svg></button></div>
     </aside>
@@ -36,16 +43,20 @@
     <main id="main" class="main" tabindex="-1">
       <header class="topbar">
         <span class="topbar-title">Mi espacio</span>
-        <button class="brand mobile-brand" type="button" data-nav="hoy" aria-label="Mom², ir a Hoy"><svg class="brand-mark" aria-hidden="true"><use href="#i-flower"/></svg><span>Mom<sup>2</sup></span></button>
+        <button class="brand mobile-brand" type="button" data-nav="hoy" aria-label="Mom², ir a Hoy"><img class="brand-mark" src="./brand-mark.svg" width="48" height="48" alt=""><span>Mom<sup>2</sup></span></button>
         <span class="demo-label"><span aria-hidden="true"></span>Datos de ejemplo</span>
       </header>
 
       <section data-view="hoy" class="view today-view" aria-labelledby="hero-title">
+        <aside id="welcome-inline" class="welcome-inline" aria-labelledby="welcome-heading" hidden>
+          <div><h2 id="welcome-heading">Bienvenida a Mom²</h2><p>Prueba el día de Leo o empieza con los horarios de tu familia.</p></div>
+          <div class="welcome-actions"><button type="button" class="primary-button">Explorar el ejemplo</button><button type="button" class="text-button" data-nav="perfil">Editar mi perfil</button></div>
+        </aside>
         <div class="hero">
           <div class="hero-art" aria-hidden="true"></div>
           <div class="hero-content">
             <div class="location"><svg aria-hidden="true" class="icon"><use href="#i-pin"/></svg><span id="greeting">Chihuahua, México</span></div>
-            <h1 id="hero-title">Hoy con Leo</h1>
+            <h1 id="hero-title" tabindex="-1">Hoy con Leo</h1>
             <p id="hero-copy">Tus próximos pasos y las opciones de cuidado que se ajustan a tu día.</p>
           </div>
         </div>
@@ -57,6 +68,7 @@
             <textarea id="ask" rows="2" required placeholder="Regreso al trabajo a las siete de la mañana. ¿Qué guardería me sirve?"></textarea>
             <button type="submit" class="ask-submit" title="Enviar consulta" aria-label="Enviar consulta"><svg aria-hidden="true" class="icon"><use href="#i-arrow-up"/></svg></button>
           </form>
+          <div id="home-dictation"></div>
           <div id="suggestions" class="suggestions" aria-label="Consultas sugeridas">
             <button type="button" data-query="¿Qué guardería me sirve con mi horario guardado?">Buscar guardería <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></button>
             <button type="button" data-query="Los martes entro al trabajo a las 8 de la mañana.">Cambiar mi martes <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></button>
@@ -87,6 +99,17 @@
 
       <section data-view="perfil" class="view" aria-labelledby="profile-title" hidden>
         <div class="page-intro"><span class="heading-icon coral large"><svg aria-hidden="true" class="icon"><use href="#i-person"/></svg></span><h1 id="profile-title">Mi perfil</h1><p>Estos datos ayudan a comparar opciones para tu familia.</p></div>
+        <div class="family-card">
+          <label>Perfil activo<select id="child-picker"></select></label>
+          <details id="add-child"><summary>Agregar otro hijo o hija</summary>
+            <form id="add-child-form">
+              <label>Nombre o apodo<input name="name" required maxlength="60"></label>
+              <label>Fecha de nacimiento<input name="birthDate" type="date" required></label>
+              <button class="secondary-button" type="submit">Crear perfil</button>
+            </form>
+          </details>
+        </div>
+        <div class="family-card"><h2>Lo que recuerda Mom²</h2><p id="memory-status"></p><button type="button" id="forget-topic" class="quiet-button">Olvidar el último asunto</button></div>
         <form id="profile-form" class="profile-form">
           <div class="form-card"><h2>Tu familia</h2><div class="field-grid">
             <label>Nombre o apodo de tu peque<input type="text" name="childName" maxlength="60" required autocomplete="off"></label>
@@ -99,11 +122,24 @@
           <p id="save-profile-status" class="live-status" role="status"></p>
         </form>
       </section>
+      <section data-view="familia" class="view" aria-labelledby="family-title" hidden>
+        <div class="page-intro"><h1 id="family-title">Familia</h1><p id="family-intro"></p></div>
+        <div class="family-sections">
+          <div class="family-card"><label>Mostrar pendientes de<select id="family-picker"></select></label></div>
+          <div id="school-tools"></div>
+          <section class="family-card" aria-labelledby="reminder-title"><h2 id="reminder-title">Mis recordatorios</h2>
+            <p class="family-note">Los avisos del día se revisan a partir de las 8:00 mientras Mom² está abierta. Puedes silenciarlos por hijo.</p>
+            <div id="family-reminders"></div><p id="reminder-status" role="status"></p>
+          </section>
+          <div id="extra-tools"></div>
+        </div>
+      </section>
     </main>
   </div>
   <nav class="bottom-nav" aria-label="Navegación móvil">
     <button type="button" data-nav="hoy" class="active" aria-current="page"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><span>Hoy</span></button>
     <button type="button" data-nav="guarderias"><svg aria-hidden="true" class="icon"><use href="#i-home"/></svg><span>Guarderías</span></button>
+    <button type="button" data-nav="familia"><svg aria-hidden="true" class="icon"><use href="#i-list"/></svg><span>Familia</span></button>
     <button type="button" data-nav="perfil"><svg aria-hidden="true" class="icon"><use href="#i-person"/></svg><span>Mi perfil</span></button>
   </nav>
   <noscript><p class="no-script">Activa JavaScript para comparar guarderías y guardar tu perfil en este dispositivo.</p></noscript>
