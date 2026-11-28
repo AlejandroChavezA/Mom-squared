@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   detail:{fontFamily:fonts.body, color:palette.muted, fontSize:14, lineHeight:21},
   primaryDetail:{color:'#40363C'},
   actionArrow:{alignSelf:'center'},
-  actionHitArea:{...StyleSheet.absoluteFillObject, borderRadius:16},
+  actionHitArea:{position:'absolute', top:0, right:0, bottom:0, left:0, borderRadius:16},
   actionHighlight:{backgroundColor:'rgba(81,68,119,0.12)'},
   desktopArrow:{alignSelf:'flex-end'},
   next:{marginTop:20, padding:18, gap:7, borderRadius:16, backgroundColor:palette.tint},
