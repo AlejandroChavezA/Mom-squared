@@ -1,4 +1,6 @@
-import { DAYS, DEMO_DATE, GARDENS } from './demo-data.js';
+import {dateKey,stageForChild} from './growth.js';
+import {fillStageSelector, growthAnswer, openGrowthAction, renderGrowth, usesDaycare} from './growth-web.js';
+import { DAYS, GARDENS } from './demo-data.js';
 import { capacityLabel, evaluateGarden, nextAction, transitionTask } from './planner.js';
 
 import {FAMILY_KEY, LEGACY_KEY, loadFamily, newMember, saveFamily} from './family/household.js';
@@ -39,7 +41,7 @@ function persist() {
 }
 
 function childOf(member) {
-  return {id: member.id, name: member.profile.childName, birthDate: member.profile.birthDate};
+  return {id: member.id, name: member.profile.childName, birthDate: member.profile.birthDate, stageOverride:member.profile.stageOverride, stage:stageForChild(member.profile)};
 }
 const context = {getChild: () => childOf(state), getChildren: () => family.members.map(childOf), getProfile: () => state.profile};
 
@@ -176,9 +178,10 @@ function showView(view) {
     else link.removeAttribute('aria-current');
   }
   cancelDictation();
+  if (view === 'hoy') renderAll();
   if (view === 'perfil') renderProfile();
   if (view === 'familia') renderFamily();
-  document.title = ({ hoy: 'Hoy', guarderias: 'Guarderías', familia: 'Familia', perfil: 'Mi perfil' })[view] + ' · Mom²';
+  document.title = ({ hoy: 'Hoy', guarderias: usesDaycare(stageForChild(state.profile)) ? 'Guarderías' : 'Escuela', familia: 'Familia', perfil: 'Mi perfil' })[view] + ' · Mom²';
   window.scrollTo(0, 0);
 }
 
@@ -187,6 +190,7 @@ function renderHome() {
   $('#hero-title').textContent = 'Hoy con ' + state.profile.childName;
   $('#hero-copy').textContent = 'Tus próximos pasos y las opciones de cuidado que se ajustan a tu día.';
 
+  if (!usesDaycare(stageForChild(state.profile))) return;
   const next = nextAction(state);
   const content = node('div', 'card-body');
   if (next?.id) {
@@ -220,10 +224,11 @@ function updateTask(id, status) {
 }
 
 function renderSaved() {
+  if (!usesDaycare(stageForChild(state.profile))) return;
   const garden = GARDENS.find((g) => g.id === state.savedGardenId);
   const current = node('div', 'card-body saved-item');
   if (garden) {
-    const result = evaluateGarden(garden, state.profile, selectedDay);
+    const result = evaluateGarden(garden, state.profile, selectedDay, dateKey());
     current.append(node('h3', 'card-title', garden.name), node('p', '', dayNames[selectedDay] + ' · ' + result.reason));
     current.append(node('p', 'meta', 'Guardada en tu lista. Confirma el cupo con la sede.'));
   } else {
@@ -240,7 +245,7 @@ function fact(label, value) {
 }
 
 function rankGardens() {
-  const ranked = GARDENS.map((garden) => ({ garden, result: evaluateGarden(garden, state.profile, selectedDay) }));
+  const ranked = GARDENS.map((garden) => ({ garden, result: evaluateGarden(garden, state.profile, selectedDay, dateKey()) }));
   const priority = { fit: 0, unknown: 1, 'no-fit': 2 };
   function commute(result) {
     if (result.travelToGarden == null || result.travelToWork == null) return Infinity;
@@ -308,9 +313,10 @@ function renderProfile() {
   for (const key of ['childName', 'birthDate', 'homeZone', 'workZone']) {
     form.elements.namedItem(key).value = state.profile[key];
   }
+  fillStageSelector(form,state.profile);
   const insurance = form.elements.namedItem('usesIMSS');
   if (insurance) insurance.checked = state.profile.usesIMSS !== false;
-  form.elements.namedItem('birthDate').max = DEMO_DATE;
+  form.elements.namedItem('birthDate').max = dateKey();
   const inputs = dayKeys.map((key) => {
     const label = node('label', 'weekday-row');
     const input = node('input', 'day-input');
@@ -327,6 +333,7 @@ function renderProfile() {
 function renderAll() {
   renderHome();
   renderGardens();
+  renderGrowth(state,getSchoolActions(state.id),GARDENS.find(g=>g.id===state.savedGardenId)?.name);
   if (storageUnavailable) $('#ask-status').textContent = 'Los cambios duran esta sesión. El navegador no permitió guardarlos en este equipo.';
 }
 
@@ -344,7 +351,7 @@ function presentProposal(changes, mode) {
   for (const [key, time] of Object.entries(changes)) list.append(node('li', '', dayNames[key] + ' · ' + state.profile.schedule[key] + ' → ' + time));
   box.append(list);
   const actions = node('div', 'proposal-actions');
-  actions.append(button('Confirmar y comparar', 'primary-button', () => {
+  actions.append(button(usesDaycare(stageForChild(state.profile)) ? 'Confirmar y comparar' : 'Confirmar horario', 'primary-button', () => {
     if (!proposal) return;
     selectedDay = Object.keys(proposal)[0];
     state.conversation = gardenOrder;
@@ -353,7 +360,7 @@ function presentProposal(changes, mode) {
     resetProposal();
     renderAll();
     $('#ask-status').textContent = 'Horario actualizado.';
-    visit('guarderias');
+    if (usesDaycare(stageForChild(state.profile))) visit('guarderias');
   }));
   actions.append(button('Descartar', 'quiet-button', () => {
     resetProposal();
@@ -365,17 +372,25 @@ function presentProposal(changes, mode) {
   $('#ask-status').textContent = mode === 'model' ? 'Interpretado con el modelo local.' : 'Interpretado con las reglas de la demo.';
 }
 
+function growthNavigate(id) { openGrowthAction(id,visit,renderFamily); }
+
 function respondInContext(text) {
   const q = normalize(text);
+  const stage = stageForChild(state.profile);
+  const growth = growthAnswer(q,stage);
   let message, source, action, label;
   if (/\b(?:emergencia|no (?:puede respirar|respira)|ahogando|perdio el conocimiento|inconsciente)\b/.test(q)) {
     message = 'Si necesitas ayuda de emergencia en México, puedes llamar al 911.';
     source = ['Servicio nacional de emergencias', 'https://www.gob.mx/911/'];
     action = () => { location.href = 'tel:911'; };
     label = 'Llamar al 911';
+  } else if (growth) {
+    message=growth.message;source=growth.source;
+    if (growth.action) {label=growth.action.title;action=()=>growthNavigate(growth.action.id);}
   } else if (/\btengo (?:\d+|cinco|diez|quince|veinte|treinta|sesenta) minutos?\b/.test(q)) {
     pendingMoment = text; visit('familia'); return true;
   } else if (/\b(?:cerca|cercana|cercano|cercanas) (?:de |del |a |a la |de mi |de la )?(?:mi )?(casa|empleo|trabajo)\b/.test(q)) {
+    if (!usesDaycare(stage)) {growthNavigate('preescolar');return true;}
     gardenOrder = /\bcasa\b/.test(q) ? 'home' : 'work';
     state.conversation = gardenOrder;
     persist(); renderGardens(); visit('guarderias'); return true;
@@ -455,7 +470,12 @@ async function ask(text) {
     if (Object.keys(updates).length) return presentProposal(updates, data.mode);
     const wantsPaperwork = /tr[aá]mite|beneficiari|adelant|pendiente|\balta\b|preparar/i.test(text);
     const wantsComparison = /qu[eé] guarder[ií]a me|cu[aá]l (?:guarder[ií]a|me)|compar|opciones|buscar guarder/i.test(text);
-    if (wantsPaperwork && !wantsComparison) {
+    if (!usesDaycare(stageForChild(state.profile)) && !wantsComparison && /pendiente|opciones|horario|trabajo|llegar|trayecto/i.test(text)) {
+      const stage=stageForChild(state.profile);
+      $('#ask-status').textContent=stage.actions[0].detail;
+      const box=$('#interpretation');
+      box.replaceChildren(button(stage.actions[0].title,'secondary-button',()=>growthNavigate(stage.actions[0].id)));box.hidden=false;
+    } else if (wantsPaperwork && !wantsComparison) {
       state.conversation = 'paperwork'; persist();
       $('#ask-status').textContent = nextAction(state)?.title || 'Tus pasos ya están revisados.';
       $('#today-next').scrollIntoView({ block: 'center' });
@@ -491,6 +511,8 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('.skip-link')) {
     event.preventDefault(); $('#main').focus(); return;
   }
+  const growth=event.target.closest('[data-growth-action]');
+  if (growth) {growthNavigate(growth.dataset.growthAction);return;}
   const nav = event.target.closest('[data-nav]');
   if (nav) {
     event.preventDefault();
@@ -504,6 +526,20 @@ document.addEventListener('click', (event) => {
   }
 });
 
+$('#show-care-comparison').addEventListener('click',()=>{
+  $('#care-history').dataset.showComparison='yes';
+  $('#care-comparison').hidden=false;
+  $('#care-comparison').scrollIntoView({block:'start'});
+});
+$('#growth-projects').addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.target;
+  if (!['aprendizaje','autonomia'].includes(form.dataset.project)) return;
+  const value=form.elements.agreement.value.trim();
+  state.growthPlans={...state.growthPlans,[form.dataset.project]:value};
+  persist();
+  form.querySelector('[role=status]').textContent=storageUnavailable ? 'Cambio disponible en esta sesión.' : value ? 'Acuerdo guardado.' : 'Acuerdo eliminado.';
+});
 $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('#ask').value); });
 $('#day-select').addEventListener('change', (e) => {
   selectedDay = e.target.value;
@@ -521,7 +557,7 @@ $('#profile-form').addEventListener('submit', (e) => {
     $('#save-profile-status').textContent = 'Escribe un apodo para guardar el perfil.';
     return;
   }
-  const profile = { ...state.profile, childName: name };
+  const profile = { ...state.profile, childName: name, stageOverride: String(data.get('stageOverride') || ''), familyPriority:String(data.get('familyPriority') || '') };
   if (form.elements.namedItem('usesIMSS')) profile.usesIMSS = data.has('usesIMSS');
   for (const key of ['birthDate', 'homeZone', 'workZone']) profile[key] = String(data.get(key)).trim();
   profile.schedule = Object.fromEntries(dayKeys.map((key) => [key, String(data.get('schedule-' + key))]));
@@ -585,7 +621,7 @@ $('#forget-topic').addEventListener('click', () => {
 });
 $('#family-picker').addEventListener('change', e => switchChild(e.target.value));
 $('#child-picker').addEventListener('change', e => switchChild(e.target.value));
-$('#add-child-form').elements.birthDate.max = DEMO_DATE;
+$('#add-child-form').elements.birthDate.max = dateKey();
 $('#add-child-form').addEventListener('submit', e => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -604,6 +640,19 @@ if ('serviceWorker' in navigator) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 setInterval(checkReminders, 60000);
+let renderedDate = dateKey();
+function refreshAge() {
+  const today=dateKey();
+  if (today===renderedDate) return;
+  renderedDate=today;
+  familyToolsFor=null;
+  $('#add-child-form').elements.birthDate.max=today;
+  renderAll();
+  if (location.hash==='#familia') renderFamily();
+  if (location.hash==='#perfil') renderProfile();
+}
+setInterval(refreshAge,60000);
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshAge();});
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 resetProposal();
 renderAll();

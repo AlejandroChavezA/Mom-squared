@@ -14,8 +14,9 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./family/family.css">
   <link rel="stylesheet" href="./school/school.css">
+  <link rel="stylesheet" href="./growth.css">
   <link rel="stylesheet" href="./extras/extra.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./family/entry.js"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -58,6 +59,7 @@
           <div class="hero-art" aria-hidden="true"></div>
           <div class="hero-content">
             <div class="location"><svg aria-hidden="true" class="icon"><use href="#i-pin"/></svg><span id="greeting">Chihuahua, México</span></div>
+            <p id="growth-stage-caption"></p>
             <h1 id="hero-title" tabindex="-1">Hoy con Leo</h1>
             <p id="hero-copy">Tus próximos pasos y las opciones de cuidado que se ajustan a tu día.</p>
           </div>
@@ -72,8 +74,11 @@
           </form>
           <div id="home-dictation"></div>
           <div id="suggestions" class="suggestions" aria-label="Consultas sugeridas">
+            <div id="care-suggestions">
             <button type="button" data-query="¿Qué guardería me sirve con mi horario guardado?">Buscar guardería <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></button>
             <button type="button" data-query="Los martes entro al trabajo a las 8 de la mañana.">Cambiar mi martes <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></button>
+          </div>
+            <div id="stage-suggestions"></div>
           </div>
           <p id="ask-status" class="live-status" role="status" aria-live="polite"></p>
           <div id="interpretation" class="interpretation" aria-live="polite"></div>
@@ -92,11 +97,21 @@
       </section>
 
       <section data-view="guarderias" class="view" aria-labelledby="gardens-title" hidden>
-        <div class="page-intro"><span class="heading-icon sage large"><svg aria-hidden="true" class="icon"><use href="#i-home"/></svg></span><h1 id="gardens-title">Guarderías</h1><p>Compara las opciones con la edad de tu peque, tu horario y el trayecto al trabajo.</p></div>
+        <div class="page-intro"><span class="heading-icon sage large"><svg aria-hidden="true" class="icon"><use href="#i-home"/></svg></span><h1 id="gardens-title">Guarderías</h1><p id="gardens-intro">Compara las opciones con la edad de tu peque, tu horario y el trayecto al trabajo.</p></div>
+        <div id="growth-school" hidden>
+          <section class="form-card" id="growth-directory"><h2>Escuelas y turnos</h2><p>Busca por municipio, nivel y turno. Las fechas y requisitos de ingreso dependen de la convocatoria de cada ciclo escolar.</p>
+            <a class="source-link" href="https://siged.sep.gob.mx/SIGED/escuelas.html" target="_blank" rel="noopener noreferrer">Consultar el directorio de la SEP</a>
+            <a class="source-link" href="https://sie2.chihuahua.gob.mx/publico/" target="_blank" rel="noopener noreferrer">Abrir el SIE de Chihuahua</a></section>
+          <section class="form-card" id="growth-school-plan"><h2>Mi plan escolar</h2><div id="growth-school-actions" class="family-row"></div><div id="growth-projects"></div></section>
+        </div>
+        <details id="care-history" class="form-card" hidden><summary>Historial de cuidado</summary>
+          <p id="care-history-text"></p><button class="quiet-button" type="button" id="show-care-comparison">Consultar el comparador de guarderías</button></details>
+        <div id="care-comparison">
         <div class="schedule-panel"><div><h2>Tu horario</h2><div id="schedule-summary"></div></div><button type="button" class="text-button" data-nav="perfil">Editar perfil <svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></button></div>
         <div class="results-heading"><h2>Opciones por día</h2><div><label for="day-select" class="sr-only">Día que quieres comparar</label><select id="day-select"><option value="lunes">Lunes</option><option value="martes">Martes</option><option value="miercoles">Miércoles</option><option value="jueves">Jueves</option><option value="viernes">Viernes</option><option value="sabado">Sábado</option><option value="domingo">Domingo</option></select></div></div>
         <p id="gardens-status" class="live-status" role="status"></p>
         <div id="gardens-list" class="gardens-list"></div>
+        </div>
       </section>
 
       <section data-view="perfil" class="view" aria-labelledby="profile-title" hidden>
@@ -120,6 +135,8 @@
           <div class="form-card"><h2>Tu familia</h2><div class="field-grid">
             <label>Nombre o apodo de tu peque<input type="text" name="childName" maxlength="60" required autocomplete="off"></label>
             <label>Fecha de nacimiento<input type="date" name="birthDate" required></label>
+            <label>Etapa que vive actualmente<select id="stage-select" name="stageOverride"></select><small id="stage-profile-summary"></small></label>
+            <label>Mi prioridad para este perfil<select name="familyPriority"></select></label>
             <label>Zona de casa<select name="homeZone" required><option>Centro</option><option>San Felipe</option><option>Nombre de Dios</option></select></label>
             <label>Zona de trabajo<select name="workZone" required><option>Centro</option><option>San Felipe</option><option>Nombre de Dios</option></select></label>
           </div><label class="check-label"><input type="checkbox" name="usesIMSS"> Usamos el IMSS como servicio médico</label></div>

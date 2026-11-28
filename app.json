@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Mom²",
+    "slug": "mom-squared",
+    "version": "0.2.0",
+    "scheme": "momsquared",
+    "userInterfaceStyle": "light",
+    "icon": "./brand/app-512.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "mx.momsquared.app",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Mom² se conecta al servidor de desarrollo de tu equipo para abrir las herramientas familiares.",
+        "NSMicrophoneUsageDescription": "Puedes dictar un aviso y revisar la transcripción antes de guardarlo."
+      }
+    },
+    "android": {"package": "mx.momsquared.app"},
+    "web": {"bundler": "metro", "favicon": "./brand/app-192.png"},
+    "plugins": ["expo-font", "expo-notifications"]
+  }
+}

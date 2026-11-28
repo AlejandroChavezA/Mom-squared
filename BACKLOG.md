@@ -2,7 +2,7 @@
 
 Mom² ayuda a una mamá a saber qué sigue para su hijo. La primera versión debe ahorrarle una decisión concreta el primer día, aun si ninguna escuela o guardería usa la app.
 
-**Primer corte.** Web móvil en español de México, enfocada en Chihuahua. El perfil, las guarderías, los horarios y los trayectos de la demo son ficticios. La columna «Depende de» permite repartir el trabajo por frente.
+**Primer corte.** App Expo para iOS, Android y web, en español de México y con ejemplos de Chihuahua. Hoy cambia con cada perfil, desde el primer año hasta la adolescencia. La mamá puede ajustar la etapa y priorizar tiempos, apoyo o aprendizaje. El perfil, las guarderías, los horarios y los trayectos de la demo son ficticios. La columna «Depende de» permite repartir el trabajo por frente.
 
 **Identidad visual.** La guía de Sas es la referencia para T01, T07, T10 y T37. Define lavanda profundo `#514477` para marca y navegación, salmón cálido `#E99A89` para acciones, marfil `#F8F4EF` como fondo y carbón `#34343B` para texto. Recomienda Sora para el wordmark Mom², Plus Jakarta Sans para títulos e Inter para texto y datos. La demo aplica la paleta y las tres tipografías locales. El equipo documentó el primer uso, la comparación y el caso sin coincidencias en [las pantallas verificadas](./brand/validacion.md). [Guía visual completa · GitHub #40](https://github.com/AlejandroChavezA/Mom-squared/issues/40)
 
@@ -54,7 +54,7 @@ La cartilla amplía el recorrido de guardería. Avisos, relevo y cuento forman o
 | ☑ T15 · Aplicar correcciones sin duplicar pendientes | Ingeniería | T09, T14 | Si la escuela cambia la salida de la puerta A a la B, se actualiza la acción existente. El aviso original sigue consultable. Un mensaje reenviado o una referencia ambigua a otro hijo no modifica el plan por error. |
 | ☑ T16 · Generar «Relevo en 30 segundos» | App e IA | T15 | Mamá dice quién recoge al niño y recibe un borrador con la puerta vigente y los encargos pertinentes. Puede editar, copiar o compartir desde su teléfono. El destinatario puede leerlo sin cuenta ni acceso al expediente. |
 | ☑ T17 · Generar «Cuéntaselo conmigo» | IA y contenido | T14 | Mom² convierte hechos confirmados en un cuento breve en palabras familiares. Si la abuela recogerá al niño por primera vez, cuenta ese cambio sin inventar quién más irá o a qué hora volverá mamá. |
-| ☐ T18 · Aceptar notas de voz con una mano | App e IA | T05 | Grabar, cancelar, revisar transcripción y corregir funcionan en móvil. Si no hay permiso de micrófono, se puede escribir. Una nota puede alimentar el perfil o, cuando esté listo T14, un aviso escolar. |
+| ☑ T18 · Aceptar notas de voz con una mano | App e IA | T05 | Grabar, cancelar, revisar transcripción y corregir funcionan en móvil. Si no hay permiso de micrófono, se puede escribir. Una nota puede alimentar el perfil o, cuando esté listo T14, un aviso escolar. |
 
 ## 3. Primera beta · Del recién nacido al preescolar
 
@@ -71,7 +71,7 @@ Construir primero los módulos que las entrevistas con mamás sitúen entre sus 
 | ☐ T25 · Guías de sueño y cuidado de la piel | T35 | La familia encuentra información revisada por etapa, criterios sobre productos y cuándo consultar. Cada ficha muestra fuente y última revisión. |
 | ☐ T26 · Primeros auxilios de acceso inmediato | T35 | Desde el inicio abre guías pediátricas validadas y, en México, la opción de llamar al 911. La ruta y el contenido esencial funcionan con el modelo de IA fuera de servicio. La mamá inicia la llamada. |
 | ☐ T27 · Varios hijos y permisos de avisos | T09, T15 | Cada documento, recordatorio y borrador pertenece al perfil correcto. Se puede elegir niño, silenciar o posponer avisos y activar notificaciones del teléfono de forma voluntaria. Cambiar una fecha cancela el aviso anterior. |
-| ☐ T28 · Conversar con Mom² y retomar un asunto | T09, T14, T19, T20 | «¿Y si mejor busco cerca de casa?» retoma la búsqueda del menor actual. Al responder «¿por qué?» muestra qué dato familiar y qué fuente usó. Mamá ve, edita o elimina lo que Mom² recuerda. Una pregunta sin fuente suficiente queda abierta y una urgencia dirige al acceso de ayuda. |
+| ☑ T28 · Conversar con Mom² y retomar un asunto | T09, T14, T19, T20 | «¿Y si mejor busco cerca de casa?» retoma la búsqueda del menor actual. Al responder «¿por qué?» muestra qué dato familiar y qué fuente usó. Mamá ve, edita o elimina lo que Mom² recuerda. Una pregunta sin fuente suficiente queda abierta y una urgencia dirige al acceso de ayuda. |
 
 ## 4. Extensiones propuestas para validar con mamás
 
@@ -89,7 +89,7 @@ Estas funciones surgieron en la conversación. Su inclusión en una versión pos
 | Tarea | Depende de | Lista cuando… |
 |---|---|---|
 | ☐ T33 · Validar la experiencia con mamás | T01 | Probar el lenguaje y los bocetos desde el inicio. Con T10 listo, observar un recorrido sin ayuda y registrar en qué punto dudan, qué acción logran completar y cuánto les cuesta corregir a Mom². |
-| ☐ T34 · Ampliar el modelo de datos y las evaluaciones de IA | T03, T10 | Se distinguen menor, documento, observación, fuente, confirmación y pendiente. Hay pruebas con frases nuevas, audios ruidosos, fechas relativas, reintentos, avisos contradictorios y dos hijos con el mismo apellido. |
+| ☑ T34 · Ampliar el modelo de datos y las evaluaciones de IA | T03, T10 | Se distinguen menor, documento, observación, fuente, confirmación y pendiente. Hay pruebas con frases nuevas, audios ruidosos, fechas relativas, reintentos, avisos contradictorios y dos hijos con el mismo apellido. |
 | ☐ T35 · Crear el proceso editorial y de revisión clínica | T03 | Cada guía tiene responsable, jurisdicción, fuente, versión, fecha de revisión y mecanismo para retirar contenido desactualizado. Una persona calificada revisa salud infantil y emergencias antes de liberar esos módulos. |
 | ☐ T36 · Proteger los datos familiares | T02, T03 | Definir qué se procesa en el dispositivo y qué sale a un proveedor, con qué autorización y por cuánto tiempo. Verificar control de acceso entre familias, almacenamiento protegido, exportación y borrado, incluidos archivos y avisos. Excluir cartillas, identificadores y transcripciones de los registros técnicos. |
 | ☐ T37 · Comprobar accesibilidad y recuperación | T09 | Probar lector de pantalla, tamaño de texto, contraste, controles con una mano, red intermitente y reintentos que no dupliquen datos. Captura manual disponible cuando falla una extracción. |

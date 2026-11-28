@@ -1,3 +1,4 @@
+import {STAGES,FAMILY_PRIORITIES} from '../growth.js';
 import { createInitialState } from '../planner.js';
 import { DAYS, GARDENS, ZONES } from '../demo-data.js';
 
@@ -9,13 +10,16 @@ const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 function readMember(raw, id) {
   const defaults = createInitialState();
   const data = raw?.profile || {};
-  const profile = { ...defaults.profile };
+  const profile = { ...defaults.profile, stageOverride:STAGES.some(stage=>stage.id===data.stageOverride) ? data.stageOverride : '' };
+  profile.familyPriority = FAMILY_PRIORITIES.some(p => p.id === data.familyPriority) ? data.familyPriority : '';
   if (typeof data.childName === 'string' && data.childName.trim()) profile.childName = data.childName.trim().slice(0,60);
   if (/^\d{4}-\d{2}-\d{2}$/.test(data.birthDate)) profile.birthDate = data.birthDate;
   for (const key of ['homeZone', 'workZone']) if (ZONES.includes(data[key])) profile[key] = data[key];
   if (typeof data.usesIMSS === 'boolean') profile.usesIMSS = data.usesIMSS;
   for (const {key} of DAYS) if (time.test(data.schedule?.[key])) profile.schedule[key] = data.schedule[key];
   return { ...defaults, id, profile,
+    growth: raw?.growth && typeof raw.growth === 'object' && !Array.isArray(raw.growth) ? raw.growth : {}, growthPlans:Object.fromEntries(
+    ['aprendizaje','autonomia'].filter(key=>typeof raw?.growthPlans?.[key]==='string').map(key=>[key,raw.growthPlans[key].slice(0,180)])) ,
     tasks: Object.fromEntries(Object.entries(raw?.tasks || {}).filter(([key, value]) =>
       ['imss-alta','imss-solicitud'].includes(key) && ['done','snoozed'].includes(value))),
     savedGardenId: GARDENS.some(g => g.id === raw?.savedGardenId) ? raw.savedGardenId : null,
@@ -49,7 +53,7 @@ export function loadFamily(storage) {
 }
 
 export function newMember(id, name, birthDate, householdProfile) {
-  const member = readMember({ profile: { ...householdProfile, childName: name, birthDate, usesIMSS: true } }, id);
+  const member = readMember({ profile: { ...householdProfile, childName: name, birthDate, stageOverride:'', usesIMSS: true } }, id);
   return member;
 }
 

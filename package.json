@@ -1,18 +1,40 @@
 {
   "name": "mom-squared",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node server.mjs",
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs",
     "test": "node --test",
-    "test:navegador": "node qa/recorrido.mjs"
+    "test:navegador": "node qa/recorrido.mjs",
+    "web": "node scripts/start.mjs --web",
+    "ios": "node scripts/start.mjs --ios",
+    "android": "node scripts/start.mjs --android",
+    "server": "node server.mjs",
+    "export": "expo export --platform all",
+    "test:expo": "node qa/crecimiento-expo.mjs && node qa/bridge-expo.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"
-  }
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "58.1.0",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-font": "~58.0.12",
+    "expo-notifications": "~58.1.10",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4",
+    "react-native-webview": "14.0.1"
+  },
+  "main": "mobile/index.js"
 }

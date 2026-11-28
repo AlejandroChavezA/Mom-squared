@@ -14,3 +14,5 @@
 .family-card [role=status]:empty { display:none; }
 .family-card ul { padding-left: 1.35rem; }
 .family-sections > * { min-width: 0; }
+.expo-embedded .app-shell {display:block;}
+.expo-embedded .main {padding:.75rem .75rem 2.5rem;max-width:66rem;margin:0 auto;}

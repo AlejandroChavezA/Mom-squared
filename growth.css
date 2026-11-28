@@ -1,0 +1,15 @@
+#growth-stage-caption {font-weight:650;letter-spacing:.01em;color:#f5d5c9;}
+.school-age .hero-art {background: radial-gradient(ellipse at 85% 10%, #8275a8 0 24%, transparent 24.6%), radial-gradient(ellipse at 105% 110%, #e99a89 0 27%, #927ead 27.5% 54%, transparent 54.5%), #66568d;}
+.school-age .hero-content {width:min(83%, 42rem);}
+.school-age .hero p {max-width:46ch;}
+#stage-suggestions:not(:empty),#care-suggestions {display:flex; flex-wrap:wrap;gap:.45rem;}
+#care-suggestions[hidden], #growth-school[hidden], #care-history[hidden],#care-comparison[hidden] {display:none;}
+#growth-school, .growth-project, #growth-projects {display:grid;gap:.8rem;}
+#growth-school .form-card, #care-history {margin-bottom:1rem;}
+#growth-school h2, #growth-school p, #care-history p {margin:0 0 .65rem;}
+#growth-directory .source-link {margin-inline-end:1rem;}
+.growth-project {margin-top:.7rem;justify-items:start;}
+.growth-project label {display:grid;gap:.4rem;width:100%;}
+.growth-project input {padding:.65rem;border:1px solid #8275a8;border-radius:.5rem;font:inherit;}
+#care-history summary {cursor:pointer;color:#514477;font-weight:650;}
+.growth-chip {min-height:44px;}

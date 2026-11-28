@@ -44,10 +44,10 @@ export function capacityLabel(garden) {
   return count === 1 ? '1 lugar publicado · ejemplo' : `${count} lugares publicados · ejemplo`;
 }
 
-export function evaluateGarden(garden, profile, day) {
+export function evaluateGarden(garden, profile, day, referenceDate = DEMO_DATE) {
   const key = typeof day === 'string' ? day : day?.key;
   const workStart = profile?.schedule?.[key];
-  const ageMonths = ageInMonths(profile?.birthDate);
+  const ageMonths = ageInMonths(profile?.birthDate, referenceDate);
   const travelToGarden = garden?.minutesFromHome?.[profile?.homeZone];
   const travelToWork = garden?.minutesToWork?.[profile?.workZone];
   const openingTime = garden?.opensAt ?? null;

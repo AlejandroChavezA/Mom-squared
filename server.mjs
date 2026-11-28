@@ -20,7 +20,7 @@ const publicFiles = [
   'manifest.webmanifest','brand/app-192.png','brand/app-512.png',
   'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css', 'fonts/sora.woff2',
   'fonts/plus-jakarta-sans.woff2', 'fonts/inter.woff2',
-  'family/household.js', 'family/voice.js', 'family/push-client.js', 'family/reminders.js', 'family/family.css',
+  'growth.js', 'growth-web.js', 'growth.css', 'family/entry.js', 'family/household.js', 'family/voice.js', 'family/push-client.js', 'family/reminders.js', 'family/family.css',
   'school/ui.js', 'school/notices.js', 'school/school.css', 'extras/family.js',
   'extras/model.js', 'extras/extra.css', 'extras/ayuda.html', 'extras/ayuda.js',
   'extras/encaje.html', 'extras/encaje.js', 'extras/encaje-model.js',
@@ -132,9 +132,22 @@ async function interpret(text) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  const hostname = (req.headers.host || '').split(':')[0];
+  const expoParent = /^[a-z0-9.-]+$/i.test(hostname) ? 'http://' + hostname + ':' + (process.env.MOM2_METRO_PORT || '8081') : '';
+  const embedded = req.url?.startsWith('/?expo=1');
+  const parents = embedded ? ["'self'", expoParent, process.env.MOM2_WEB_ORIGIN].filter(Boolean).join(' ') : "'none'";
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors " + parents + "; base-uri 'none'; form-action 'self'");
   try {
     const route = (req.url || '').split('?')[0];
+    const fromExpoWeb = req.headers.origin && [expoParent, process.env.MOM2_WEB_ORIGIN].includes(req.headers.origin);
+    if (route === '/api/interpret' && fromExpoWeb) {
+      res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
+      res.setHeader('Vary','Origin');
+      if(req.method==='OPTIONS') {
+        res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'content-type'});return res.end();
+      }
+    }
+    if (route === '/api/health' && req.method === 'GET') return json(res,200,{app:'mom-squared', bridge:1});
     if (route === '/api/school/ocr') return await handleSchoolOCR(req, res);
     if (route === '/api/school/interpret') return await handleSchoolInterpret(req, res);
     if (route === '/api/voice/status' || route === '/api/voice/transcribe') return await handleTranscription(req, res, route);
@@ -142,7 +155,7 @@ const server = http.createServer(async (req, res) => {
     if (await handleHelp(req, res, route)) return;
     if (route === '/api/interpret') {
       if (req.method !== 'POST') {res.setHeader('Allow', 'POST'); return json(res, 405, {error: 'Se requiere POST.'});}
-      if (!sameOrigin(req)) return json(res, 403, {error: 'Origen distinto.'});
+      if (!sameOrigin(req) && !fromExpoWeb) return json(res, 403, {error: 'Origen distinto.'});
       if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return json(res, 415, {error: 'Se requiere JSON.'});
       if (Number(req.headers['content-length']) > 8192) return json(res, 413, {error: 'Entrada demasiado grande.'});
       const body = await getPayload(req);

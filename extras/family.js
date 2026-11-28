@@ -74,7 +74,14 @@ export function mountExtras(container,context) {
       <a class="extra-lab" href="/extras/encaje.html">Explorar ENCAJE · Empleo compatible con mi día <span aria-hidden="true">↗</span></a>
     </div>`;
   const q = selector=>container.querySelector(selector);
-  const scoped = data => (data.children[id] ||= {game:0,memories:[],history:[]});
+  // A newly created profile may contain only the field last changed in Expo.
+  function scoped(data) {
+    const entry = data.children[id] ||= {};
+    if (!Number.isInteger(entry.game)) entry.game = 0;
+    if (!Array.isArray(entry.memories)) entry.memories = [];
+    if (!Array.isArray(entry.history)) entry.history = [];
+    return entry;
+  }
   const state = ()=>scoped(read());
   function update(action,status) {
     try {const data = read();action(data,scoped(data));write(data);return true;}
