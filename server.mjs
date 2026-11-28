@@ -10,13 +10,17 @@ import {handleSchoolOCR} from './school/ocr.mjs';
 import {handleSchoolInterpret} from './school/interpret.mjs';
 import {sameOrigin} from './school/native.mjs';
 import {handleHelp} from './extras/help-server.mjs';
+import {handleTranscription} from './family/transcribe.mjs';
+import {createPushService} from './family/push-server.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const backgroundPush = createPushService();
 const publicFiles = [
   'index.html', 'styles.css', 'hero.jpg', 'app.js', 'planner.js', 'demo-data.js',
+  'manifest.webmanifest','brand/app-192.png','brand/app-512.png',
   'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css', 'fonts/sora.woff2',
   'fonts/plus-jakarta-sans.woff2', 'fonts/inter.woff2',
-  'family/household.js', 'family/voice.js', 'family/reminders.js', 'family/family.css',
+  'family/household.js', 'family/voice.js', 'family/push-client.js', 'family/reminders.js', 'family/family.css',
   'school/ui.js', 'school/notices.js', 'school/school.css', 'extras/family.js',
   'extras/model.js', 'extras/extra.css', 'extras/ayuda.html', 'extras/ayuda.js',
   'extras/encaje.html', 'extras/encaje.js', 'extras/encaje-model.js',
@@ -25,7 +29,7 @@ const staticFiles = new Map(publicFiles.map(file => ['/' + file, file]));
 staticFiles.set('/', 'index.html');
 staticFiles.set('/sw.js', 'family/sw.js');
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg',
-  svg: 'image/svg+xml', woff2: 'font/woff2' };
+  png: 'image/png', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const weekdays = new Set(['lun','mar','mie','jue','vie']);
 const rulesStatus = reason => ({mode: 'rules', reason});
 let binary;
@@ -133,6 +137,8 @@ const server = http.createServer(async (req, res) => {
     const route = (req.url || '').split('?')[0];
     if (route === '/api/school/ocr') return await handleSchoolOCR(req, res);
     if (route === '/api/school/interpret') return await handleSchoolInterpret(req, res);
+    if (route === '/api/voice/status' || route === '/api/voice/transcribe') return await handleTranscription(req, res, route);
+    if (await backgroundPush.handle(req, res, route)) return;
     if (await handleHelp(req, res, route)) return;
     if (route === '/api/interpret') {
       if (req.method !== 'POST') {res.setHeader('Allow', 'POST'); return json(res, 405, {error: 'Se requiere POST.'});}
@@ -163,4 +169,8 @@ server.headersTimeout = 10000;
 server.requestTimeout = 25000;
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || '127.0.0.1';
-server.listen(port, host, () => console.log('Mom² en http://' + host + ':' + server.address().port));
+server.listen(port, host, () => {
+  const stopPush = backgroundPush.start();
+  server.once('close', () => { stopPush(); backgroundPush.close(); });
+  console.log('Mom² en http://' + host + ':' + server.address().port);
+});

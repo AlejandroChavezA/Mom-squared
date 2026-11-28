@@ -3,11 +3,14 @@ import {attachDictation} from '../family/voice.js';
 
 const prefix = 'mom2-school-v1:';
 const memory = new Map();
+const unsaved = new Set();
+const mounted = new WeakMap();
 const keyFor = id => prefix + encodeURIComponent(id);
 function read(id) {
+  if (unsaved.has(id)) return memory.get(id);
   try {
     const raw = localStorage.getItem(keyFor(id));
-    if (!raw) return memory.get(id) || emptyNotices();
+    if (!raw) return emptyNotices();
     const state = JSON.parse(raw);
     if (state.version === 1 && Array.isArray(state.documents) && Array.isArray(state.actions)) return state;
   } catch { /* Continue with the last state available in this tab. */ }
@@ -17,19 +20,21 @@ function read(id) {
 function save(id, state) {
   memory.set(id, state);
   let stored = true;
-  try { localStorage.setItem(keyFor(id),JSON.stringify(state)); }
-  catch { stored = false; }
+  try { localStorage.setItem(keyFor(id),JSON.stringify(state)); unsaved.delete(id); }
+  catch { stored = false; unsaved.add(id); }
   window.dispatchEvent(new Event('mom2-school-change'));
   return stored;
 }
 
 export function clearSchoolChild(id) {
   memory.delete(id);
+  unsaved.delete(id);
   try { localStorage.removeItem(keyFor(id)); } catch {}
 }
 
 export function clearSchoolData() {
   memory.clear();
+  unsaved.clear();
   try {
     for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key);
   } catch {}
@@ -73,6 +78,9 @@ function statusNode() {
 }
 
 export function mountSchool(container, context) {
+  mounted.get(container)?.abort();
+  const lifecycle = new AbortController();
+  mounted.set(container,lifecycle);
   const child = {...context.getChild()};
   if (!child.id) return;
   const children = () => context.getChildren?.() || [child];
@@ -106,7 +114,7 @@ export function mountSchool(container, context) {
     if (file.size > 4*1024*1024) {imageStatus.textContent = 'La captura supera 4 MB. Prueba una imagen más pequeña o escribe el aviso.';return;}
     imageStatus.textContent = 'Leyendo la captura…';
     try {
-      const response = await fetch('/api/school/ocr',{method:'POST', headers:{'Content-Type':file.type}, body:file, signal:AbortSignal.timeout(65000)});
+      const response = await fetch('/api/school/ocr',{method:'POST', headers:{'Content-Type':file.type}, body:file, signal:AbortSignal.timeout(90000)});
       const result = await response.json();
       if (!current() || request !== imageRequest) return;
       if (!response.ok || !result.text) throw new Error();
@@ -145,6 +153,12 @@ export function mountSchool(container, context) {
   wrapper.append(panel,notesArea);
   container.replaceChildren(wrapper);
   attachDictation(text,voice);
+  window.addEventListener('storage', event=>{
+    if (current() && (event.key===keyFor(child.id) || event.key===null)) {
+      renderSaved();
+      window.dispatchEvent(new Event('mom2-school-change'));
+    }
+  },{signal:lifecycle.signal});
   renderSaved();
 
   function renderReview(draft) {
@@ -186,16 +200,25 @@ export function mountSchool(container, context) {
       if (!current() || !form.reportValidity()) return;
       const revised = {...draft,date:eventDate.value,instruction:instruction.value.trim(), kind:topic.value,gate:gate.value.trim(), evidence:sourceQuote.value};
       const review = reviewNotice(read(child.id),revised,target.value);
-      const finish = version => {
-        if (!current()) return;
-        const result = confirmNotice(read(child.id),revised,{targetId:target.value,replaceVersion:version, confirmedFor:child.id});
-        if (result.status === 'duplicate') {warning.textContent='Este aviso ya se registró. Se conserva el plan vigente.'; return;}
-        if (result.status === 'conflict') {warning.textContent='El pendiente cambió. Revisa la versión vigente antes de volver a confirmar.';resolve.replaceChildren();return;}
-        if (result.status !== 'saved') {warning.textContent='Comprueba la fecha, el destinatario y la frase de origen.';return;}
-        const stored = save(child.id,result.state);
-        text.value=''; source='texto';imageFile.value='';imageStatus.textContent='';draftArea.replaceChildren();
-        noticeStatus.textContent=stored ? 'El plan de '+child.name+' está actualizado.' : 'El cambio está disponible solo en esta pestaña.';
-        renderSaved();
+      const finish = async version => {
+        const apply = () => {
+          if (!current()) return;
+          const result = confirmNotice(read(child.id),revised,{targetId:target.value,replaceVersion:version, confirmedFor:child.id});
+          if (result.status === 'duplicate') {warning.textContent='Este aviso ya se registró. Se conserva el plan vigente.'; return;}
+          if (result.status === 'conflict') {warning.textContent='El pendiente cambió. Revisa la versión vigente antes de volver a confirmar.';resolve.replaceChildren();return;}
+          if (result.status !== 'saved') {warning.textContent='Comprueba la fecha, el destinatario y la frase de origen.';return;}
+          const stored = save(child.id,result.state);
+          text.value=''; source='texto';imageFile.value='';imageStatus.textContent='';draftArea.replaceChildren();
+          noticeStatus.textContent=stored ? 'El plan de '+child.name+' está actualizado.' : 'El cambio está disponible solo en esta pestaña.';
+          renderSaved();
+        };
+        notesArea.inert = true;
+        form.inert = true;
+        try {
+          if (navigator.locks?.request) await navigator.locks.request(keyFor(child.id),apply);
+          else apply();
+        } catch { warning.textContent='No pude coordinar el cambio. Reintenta para revisar la versión vigente.'; }
+        finally { notesArea.inert=false;form.inert=false; }
       };
       if (review.status === 'existing') {
         warning.textContent='Ya hay un pendiente: «'+review.action.instruction+'» ('+review.action.date+'). ¿La escuela confirmó que este mensaje lo sustituye?';

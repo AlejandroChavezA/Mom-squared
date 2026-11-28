@@ -89,3 +89,14 @@ test('el relevo y el cuento sÃ³lo usan actividades confirmadas del menor y el dÃ
     assert.equal(familyDraft(actions,{child:leo,date:'2026-12-01',person:'Rosa',mode}),'');
   }
 });
+
+test('dos encargos del mismo mensaje conservan citas e identidad distintas',()=>{
+  const original='El lunes deben llevar la libreta. El lunes deben entregar la foto.';
+  const first=confirm(emptyNotices(),analyze(original));
+  const evidence='El lunes deben entregar la foto.';
+  const second=analyze(original,{selection:{mode:'model',kind:'encargo',quote:evidence}});
+  const saved=confirm(first.state,second);
+  assert.equal(saved.status,'saved');
+  assert.equal(saved.state.actions.length,2);
+  assert.equal(confirm(saved.state,second).status,'duplicate');
+});

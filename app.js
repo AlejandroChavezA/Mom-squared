@@ -3,9 +3,10 @@ import { capacityLabel, evaluateGarden, nextAction, transitionTask } from './pla
 
 import {FAMILY_KEY, LEGACY_KEY, loadFamily, newMember, saveFamily} from './family/household.js';
 import {attachDictation, cancelDictation} from './family/voice.js';
+import {disableBackgroundPush, enableBackgroundPush, prepareBackgroundPush, syncBackgroundPush} from './family/push-client.js';
 import {refreshDeviceReminders, updateReminders} from './family/reminders.js';
-import {mountSchool, getSchoolActions, clearSchoolData} from './school/ui.js';
-import {mountExtras, clearExtrasData, showMomentsForRequest} from './extras/family.js';
+import {mountSchool, getSchoolActions, clearSchoolData, clearSchoolChild} from './school/ui.js';
+import {mountExtras, clearExtrasData, clearChildExtras, showMomentsForRequest} from './extras/family.js';
 
 const VALID_VIEWS = new Set(['hoy', 'guarderias', 'familia', 'perfil']);
 const dayKeys = DAYS.map(day => day.key);
@@ -16,18 +17,20 @@ const $ = selector => document.querySelector(selector);
 const local = {getItem: key => localStorage.getItem(key), setItem: (key,v) => localStorage.setItem(key,v), removeItem: key => localStorage.removeItem(key)};
 let family = loadFamily(local);
 let state = family.members.find(member => member.id === family.active);
-let selectedDay = 'lun';
+let selectedDay = state.lastDay;
 let proposal = null;
 let clarification = '';
 let requestNumber = 0;
 let storageUnavailable = false;
 let registration;
 let refreshing = false;
-let gardenOrder = state.conversation === 'home' ? 'home' : 'work';
+let remindersChanged = false;
+let gardenOrder = ['home','work'].includes(state.conversation) ? state.conversation : 'route';
 let familyToolsFor;
 let pendingMoment = '';
 
 function persist() {
+  state.lastDay = selectedDay;
   family.members[family.members.findIndex(member => member.id === state.id)] = state;
   try {
     saveFamily(local, family);
@@ -49,8 +52,8 @@ function switchChild(id) {
   requestNumber++;
   clarification = '';
   pendingMoment = '';
-  selectedDay = 'lun';
-  gardenOrder = state.conversation === 'home' ? 'home' : 'work';
+  selectedDay = state.lastDay;
+  gardenOrder = ['home','work'].includes(state.conversation) ? state.conversation : 'route';
   resetProposal();
   $('#ask').value = '';
   for (const id of ['ask-status','save-profile-status','reminder-status']) $('#'+id).textContent = '';
@@ -95,10 +98,11 @@ function renderReminders() {
       $('#reminder-status').textContent = 'Este navegador admite los recordatorios dentro de Mom². Para avisos del sistema prueba un navegador compatible con HTTPS.'; return;
     }
     try {
-      const result = await Notification.requestPermission();
+      const background = registration?.pushManager && await enableBackgroundPush(registration);
+      const result = background || Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (id !== state.id) return;
       state.notify = result === 'granted';
-      $('#reminder-status').textContent = state.notify ? 'Avisos del dispositivo activados.' : 'Puedes consultar los recordatorios aquí.';
+      $('#reminder-status').textContent = state.notify ? (background ? 'Avisos activados, incluso con Mom² cerrada.' : 'Avisos activados mientras Mom² está abierta.') : 'Puedes consultar los recordatorios aquí.';
       persist(); renderReminders(); checkReminders();
     } catch { $('#reminder-status').textContent = 'El permiso no está disponible. Puedes consultar los avisos aquí.'; }
   }));
@@ -116,11 +120,20 @@ function renderReminders() {
   }
 }
 async function checkReminders() {
-  if (refreshing) return;
+  if (refreshing) { remindersChanged = true; return; }
   refreshing = true;
-  try { await refreshDeviceReminders(family, getSchoolActions, registration, persist); }
+  remindersChanged = false;
+  try {
+    if (!registration) return;
+    if (!(await syncBackgroundPush(registration, family, getSchoolActions))) {
+      await refreshDeviceReminders(family, getSchoolActions, registration, persist);
+    }
+  }
   catch { /* Los avisos siguen disponibles en Familia si el sistema revoca el permiso. */ }
-  finally { refreshing = false; }
+  finally {
+    refreshing = false;
+    if (remindersChanged) queueMicrotask(checkReminders);
+  }
 }
 
 function node(tag, className, text) {
@@ -212,6 +225,7 @@ function renderSaved() {
   if (garden) {
     const result = evaluateGarden(garden, state.profile, selectedDay);
     current.append(node('h3', 'card-title', garden.name), node('p', '', dayNames[selectedDay] + ' · ' + result.reason));
+    current.append(node('p', 'meta', 'Guardada en tu lista. Confirma el cupo con la sede.'));
   } else {
     current.append(node('h3', 'card-title', 'Encuentra tu guardería'), node('p', '', 'Compara las opciones según tu trayecto y la hora a la que entras a trabajar.'));
   }
@@ -225,22 +239,29 @@ function fact(label, value) {
   return line;
 }
 
-function renderGardens() {
-  const select = $('#day-select');
-  select.replaceChildren(...dayKeys.map((key) => new Option(dayNames[key], key)));
-  select.value = selectedDay;
+function rankGardens() {
   const ranked = GARDENS.map((garden) => ({ garden, result: evaluateGarden(garden, state.profile, selectedDay) }));
   const priority = { fit: 0, unknown: 1, 'no-fit': 2 };
   function commute(result) {
     if (result.travelToGarden == null || result.travelToWork == null) return Infinity;
-    return gardenOrder === 'home' ? result.travelToGarden : result.travelToGarden + result.travelToWork;
+    if (gardenOrder === 'home') return result.travelToGarden;
+    if (gardenOrder === 'work') return result.travelToWork;
+    return result.travelToGarden + result.travelToWork;
   }
   ranked.sort((a, b) => priority[a.result.status] - priority[b.result.status] ||
     commute(a.result) - commute(b.result) || (b.result.marginMinutes ?? 0) - (a.result.marginMinutes ?? 0));
+  return ranked;
+}
+
+function renderGardens() {
+  const select = $('#day-select');
+  select.replaceChildren(...dayKeys.map((key) => new Option(dayNames[key], key)));
+  select.value = selectedDay;
+  const ranked = rankGardens();
   const matching = ranked.filter(({ result }) => result.status === 'fit').length;
   $('#schedule-summary').textContent = dayNames[selectedDay] + ' · Entras a las ' + state.profile.schedule[selectedDay] + '.';
   $('#gardens-status').textContent = matching
-    ? matching + (matching === 1 ? ' opción encaja' : ' opciones encajan') + ' con tu entrada. ' + (gardenOrder === 'home' ? 'Ordenadas por el tiempo desde casa.' : 'Se muestra primero el trayecto más corto entre las compatibles.')
+    ? matching + (matching === 1 ? ' opción encaja' : ' opciones encajan') + ' con tu entrada. ' + (({home:'Ordenadas por el tiempo desde casa.',work:'Ordenadas por la cercanía al empleo.',route:'Se muestra primero el trayecto más corto entre las compatibles.'})[gardenOrder])
     : 'Con los datos actuales, ninguna opción tiene llegada a tiempo confirmada.';
   const cards = ranked.map(({ garden, result }) => {
     const card = node('article', 'garden-card');
@@ -278,7 +299,11 @@ function renderGardens() {
 
 function renderProfile() {
   fillPickers();
-  $('#memory-status').textContent = ({home:'Última búsqueda: cerca de casa.',work:'Última búsqueda: trayecto al trabajo.',school:'Última consulta: avisos escolares.',paperwork:'Última consulta: trámites.'})[state.conversation] || 'Aún no hay un asunto guardado.';
+  $('#memory-status').textContent = ({home:'Última búsqueda: cerca de casa.',work:'Última búsqueda: cerca del empleo.',route:'Última búsqueda: trayecto al trabajo.',school:'Última consulta: avisos escolares.',paperwork:'Última consulta: trámites.'})[state.conversation] || 'Aún no hay un asunto guardado.';
+  const panel = $('#open-question-form');
+  panel.hidden = !state.openQuestion;
+  panel.elements.question.value = state.openQuestion;
+  $('#delete-child').hidden = family.members.length < 2;
   const form = $('#profile-form');
   for (const key of ['childName', 'birthDate', 'homeZone', 'workZone']) {
     form.elements.namedItem(key).value = state.profile[key];
@@ -322,6 +347,7 @@ function presentProposal(changes, mode) {
   actions.append(button('Confirmar y comparar', 'primary-button', () => {
     if (!proposal) return;
     selectedDay = Object.keys(proposal)[0];
+    state.conversation = gardenOrder;
     state = { ...state, profile: { ...state.profile, schedule: { ...state.profile.schedule, ...proposal } } };
     persist();
     resetProposal();
@@ -342,7 +368,7 @@ function presentProposal(changes, mode) {
 function respondInContext(text) {
   const q = normalize(text);
   let message, source, action, label;
-  if (/\b(?:emergencia|no (?:puede )?respira|ahogando|perdio el conocimiento|inconsciente)\b/.test(q)) {
+  if (/\b(?:emergencia|no (?:puede respirar|respira)|ahogando|perdio el conocimiento|inconsciente)\b/.test(q)) {
     message = 'Si necesitas ayuda de emergencia en México, puedes llamar al 911.';
     source = ['Servicio nacional de emergencias', 'https://www.gob.mx/911/'];
     action = () => { location.href = 'tel:911'; };
@@ -363,15 +389,11 @@ function respondInContext(text) {
       message = 'Tu perfil indica ' + (state.profile.usesIMSS ? 'que usan el IMSS. ' : 'otro servicio médico. ') + step.detail;
       if (step.sourceUrl) source = [step.sourceLabel,step.sourceUrl];
     } else {
-      const options = GARDENS.map(g => ({g,r:evaluateGarden(g,state.profile,selectedDay)}))
-        .filter(({r}) => r.status === 'fit')
-        .sort((a,b) => (gardenOrder === 'home' ? a.r.travelToGarden - b.r.travelToGarden :
-          (a.r.travelToGarden + a.r.travelToWork) - (b.r.travelToGarden + b.r.travelToWork)) || b.r.marginMinutes-a.r.marginMinutes);
-      const top = options[0];
+      const top = rankGardens().find(({result}) => result.status === 'fit');
       message = 'Comparé la edad de ' + state.profile.childName + ', tu salida desde ' + state.profile.homeZone +
         ', tu trabajo en ' + state.profile.workZone + ' y tu entrada el ' + dayNames[selectedDay].toLowerCase() +
         ' a las ' + state.profile.schedule[selectedDay] + '. ' + (top
-          ? top.g.name + ' aparece primero. ' + top.r.reason + ' Fuente de horarios y trayectos: ' + top.g.sourceLabel + '.'
+          ? top.garden.name + ' aparece primero. ' + top.result.reason + ' Fuente de horarios y trayectos: ' + top.garden.sourceLabel + '.'
           : 'Ninguna sede tiene una llegada a tiempo confirmada en los ejemplos de Chihuahua.');
       action = () => visit('guarderias'); label = 'Ver comparación';
     }
@@ -437,7 +459,7 @@ async function ask(text) {
       state.conversation = 'paperwork'; persist();
       $('#ask-status').textContent = nextAction(state)?.title || 'Tus pasos ya están revisados.';
       $('#today-next').scrollIntoView({ block: 'center' });
-    } else if (/guarder|horar|trabaj|entro|llegar|opci[oó]n|opciones|trayecto|entrada|cu[aá]l/i.test(text) ||
+    } else if (/guarder|horar|trabaj|entro|llegar|opci[oó]n|opciones|trayecto|entrada/i.test(text) ||
         /^(?:[¿?¡!\s]*y\s+)?[¿?¡!\s]*(?:(?:el|los)\s+)?(?:lunes|martes|miercoles|jueves|viernes)[?.!\s]*$/.test(normalize(text)) ||
         Object.keys(data.changes ?? {}).length) {
       const mentioned = dayKeys.find(k => normalize(text).includes(normalize(dayNames[k])));
@@ -452,6 +474,13 @@ async function ask(text) {
       visit('guarderias');
     } else {
       $('#ask-status').textContent = 'No tengo una fuente suficiente para responder esa pregunta. Puedes revisar tus avisos en Familia o los pasos del IMSS en Hoy.';
+      const box = $('#interpretation');
+      box.replaceChildren(button(state.openQuestion ? 'Reemplazar mi pregunta pendiente' : 'Guardar como pregunta pendiente', 'secondary-button', () => {
+        state.openQuestion = text.slice(0,1200);
+        persist(); resetProposal();
+        $('#ask-status').textContent = 'Pregunta pendiente. Puedes editarla o borrarla en Mi perfil.';
+      }));
+      box.hidden = false;
     }
   } catch {
     if (counter === requestNumber) $('#ask-status').textContent = 'No pude interpretar la frase. Puedes editar tu horario en Mi perfil y comparar desde Guarderías.';
@@ -459,6 +488,9 @@ async function ask(text) {
 }
 
 document.addEventListener('click', (event) => {
+  if (event.target.closest('.skip-link')) {
+    event.preventDefault(); $('#main').focus(); return;
+  }
   const nav = event.target.closest('[data-nav]');
   if (nav) {
     event.preventDefault();
@@ -475,6 +507,7 @@ document.addEventListener('click', (event) => {
 $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('#ask').value); });
 $('#day-select').addEventListener('change', (e) => {
   selectedDay = e.target.value;
+  state.conversation = gardenOrder; persist();
   renderGardens();
   renderSaved();
 });
@@ -505,13 +538,13 @@ $('#reset-demo').addEventListener('click', async () => {
   if (!window.confirm('¿Borrar los cambios guardados en este navegador y volver a la familia de ejemplo?')) return;
   requestNumber++;
   clarification = '';
-  try { await clearExtrasData(); }
-  catch { $('#save-profile-status').textContent = 'Quedó un enlace de ayuda por revocar. Vuelve a intentar con conexión para terminar el borrado.'; return; }
+  try { await disableBackgroundPush(registration); await clearExtrasData(); }
+  catch { $('#save-profile-status').textContent = 'Quedó un servicio compartido por desconectar. Vuelve a intentar con conexión para terminar el borrado.'; return; }
   cancelDictation();
   clearSchoolData();
   family = loadFamily({getItem: () => null});
   state = family.members[0];
-  gardenOrder = 'work';
+  gardenOrder = 'route';
   familyToolsFor = null;
   pendingMoment = '';
   selectedDay = 'lun';
@@ -524,8 +557,29 @@ $('#reset-demo').addEventListener('click', async () => {
   renderProfile();
   visit('hoy');
 });
+$('#open-question-form').addEventListener('submit', e => {
+  e.preventDefault();
+  state.openQuestion = e.currentTarget.elements.question.value.trim().slice(0,1200);
+  persist(); renderProfile();
+  $('#save-profile-status').textContent = 'Pregunta actualizada.';
+});
+$('#forget-question').addEventListener('click', () => {
+  state.openQuestion = ''; persist(); renderProfile();
+  $('#save-profile-status').textContent = 'Pregunta eliminada.';
+});
+$('#delete-child').addEventListener('click', async () => {
+  if (family.members.length < 2 || !window.confirm('¿Eliminar el perfil de ' + state.profile.childName + ', sus avisos, recuerdos y enlaces de ayuda?')) return;
+  const id = state.id;
+  try { await clearChildExtras(id); }
+  catch { $('#save-profile-status').textContent = 'Queda un enlace por revocar. Reintenta con conexión.'; return; }
+  clearSchoolChild(id);
+  family.members = family.members.filter(member => member.id !== id);
+  switchChild(family.members[0].id);
+  checkReminders();
+  $('#save-profile-status').textContent = 'Perfil eliminado.';
+});
 $('#forget-topic').addEventListener('click', () => {
-  state.conversation = null; gardenOrder = 'work'; clarification = ''; requestNumber++;
+  state.conversation = null; gardenOrder = 'route'; clarification = ''; requestNumber++;
   resetProposal(); $('#ask').value = ''; $('#ask-status').textContent = '';
   persist(); renderAll(); renderProfile();
 });
@@ -546,7 +600,7 @@ $('#add-child-form').addEventListener('submit', e => {
 attachDictation($('#ask'), $('#home-dictation'));
 window.addEventListener('mom2-school-change', () => { renderReminders(); persist(); checkReminders(); });
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(reg => { registration = reg; checkReminders(); }).catch(() => {});
+  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(reg => { registration = reg; prepareBackgroundPush().catch(() => {}); checkReminders(); }).catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 setInterval(checkReminders, 60000);

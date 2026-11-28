@@ -9,10 +9,10 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-const cacheName = 'mom2-shell-2026-11-28-v1';
+const cacheName = 'mom2-shell-2026-11-28-v2';
 const shell = ['/', '/app.js','/styles.css','/planner.js','/demo-data.js','/hero.jpg','/brand-mark.svg',
   '/fonts/fonts.css','/fonts/inter.woff2','/fonts/sora.woff2','/fonts/plus-jakarta-sans.woff2',
-  '/brand/welcome.js','/family/family.css','/family/household.js','/family/voice.js','/family/reminders.js',
+  '/brand/welcome.js','/family/family.css','/family/household.js','/family/voice.js','/family/reminders.js','/family/push-client.js','/manifest.webmanifest','/brand/app-192.png','/brand/app-512.png',
   '/school/ui.js','/school/notices.js','/school/school.css','/extras/family.js','/extras/model.js','/extras/extra.css'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   await (await caches.open(cacheName)).addAll(shell);
@@ -35,4 +35,12 @@ self.addEventListener('fetch', event => {
       return await caches.match(url.pathname) || Response.error();
     }
   })());
+});
+
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('Mom²', {
+    body: 'Tienes un pendiente. Abre Familia para revisarlo.',
+    tag: 'mom2-familia-push',
+    icon: '/brand-mark.svg',
+  }));
 });

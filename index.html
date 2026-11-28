@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#F8F4EF">
   <title>Mom² · Mi espacio</title>
   <meta name="description" content="Un espacio para comparar guarderías, revisar tus próximos trámites y organizar el cuidado de tu familia.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/brand/app-192.png">
   <link rel="icon" type="image/svg+xml" href="./brand-mark.svg">
   <link rel="stylesheet" href="./fonts/fonts.css">
   <script type="module" src="./brand/welcome.js"></script>
@@ -109,7 +111,11 @@
             </form>
           </details>
         </div>
-        <div class="family-card"><h2>Lo que recuerda Mom²</h2><p id="memory-status"></p><button type="button" id="forget-topic" class="quiet-button">Olvidar el último asunto</button></div>
+        <div class="family-card"><h2>Lo que recuerda Mom²</h2><p id="memory-status"></p><button type="button" id="forget-topic" class="quiet-button">Olvidar el último asunto</button>
+          <form id="open-question-form" hidden><label>Pregunta pendiente<textarea name="question" rows="2" maxlength="1200" required></textarea></label>
+            <div class="family-row"><button class="secondary-button" type="submit">Guardar pregunta</button>
+            <button class="quiet-button" type="button" id="forget-question">Borrar pregunta</button></div>
+          </form></div>
         <form id="profile-form" class="profile-form">
           <div class="form-card"><h2>Tu familia</h2><div class="field-grid">
             <label>Nombre o apodo de tu peque<input type="text" name="childName" maxlength="60" required autocomplete="off"></label>
@@ -118,7 +124,7 @@
             <label>Zona de trabajo<select name="workZone" required><option>Centro</option><option>San Felipe</option><option>Nombre de Dios</option></select></label>
           </div><label class="check-label"><input type="checkbox" name="usesIMSS"> Usamos el IMSS como servicio médico</label></div>
           <div class="form-card"><h2>Tu semana de trabajo</h2><div id="workdays"></div></div>
-          <div class="profile-actions"><button type="submit" class="primary-button">Guardar cambios</button><button type="button" class="quiet-button" id="reset-demo">Restablecer el ejemplo</button></div>
+          <div class="profile-actions"><button type="submit" class="primary-button">Guardar cambios</button><button type="button" class="quiet-button" id="reset-demo">Restablecer el ejemplo</button><button type="button" id="delete-child" class="quiet-button" hidden>Eliminar este perfil</button></div>
           <p id="save-profile-status" class="live-status" role="status"></p>
         </form>
       </section>
@@ -128,7 +134,7 @@
           <div class="family-card"><label>Mostrar pendientes de<select id="family-picker"></select></label></div>
           <div id="school-tools"></div>
           <section class="family-card" aria-labelledby="reminder-title"><h2 id="reminder-title">Mis recordatorios</h2>
-            <p class="family-note">Los avisos del día se revisan a partir de las 8:00 mientras Mom² está abierta. Puedes silenciarlos por hijo.</p>
+            <p class="family-note">Los avisos del día empiezan a las 8:00. Puedes silenciarlos por hijo y elegir si también llegan al teléfono.</p>
             <div id="family-reminders"></div><p id="reminder-status" role="status"></p>
           </section>
           <div id="extra-tools"></div>

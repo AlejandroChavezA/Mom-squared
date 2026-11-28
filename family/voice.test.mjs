@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {attachDictation, cancelDictation} from './voice.js';
+import {attachDictation, cancelDictation, pcmWave} from './voice.js';
 
 class Element extends EventTarget {
   constructor() { super(); this.children = []; this.value = ''; }
@@ -16,6 +16,7 @@ test('el dictado admite corrección, cancelación y captura manual ante ruido o 
     stop() { this.onend(); }
     abort() { this.onend(); }
   }
+  Recognition.prototype.processLocally = false;
   globalThis.document = {createElement: () => new Element()};
   globalThis.window = {SpeechRecognition: Recognition};
   try {
@@ -33,4 +34,15 @@ test('el dictado admite corrección, cancelación y captura manual ante ruido o 
     start.click(); cancelDictation(); assert.equal(field.readOnly,false);
     assert.equal(field.value,'El martes entro a las ocho');
   } finally { delete globalThis.document; delete globalThis.window; }
+});
+
+test('la grabación para dictado tiene PCM mono a 16 kHz y rechaza un formato o duración inválidos',async()=>{
+  const {validWav} = await import('./transcribe.mjs');
+  const buf = Buffer.from(await pcmWave(new Float32Array([-2,0,2])).arrayBuffer());
+  assert.ok(validWav(buf));
+  assert.equal(buf.readInt16LE(44),-32768);
+  assert.equal(buf.readInt16LE(48),32767);
+  assert.equal(validWav(buf.subarray(0,40)),false);
+  assert.equal(validWav(Buffer.alloc(44+16000*2*46)),false);
+  buf.writeUInt32LE(48000,24);assert.equal(validWav(buf),false);
 });

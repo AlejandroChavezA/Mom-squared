@@ -65,7 +65,9 @@ export function analyzeNotice({text, child, children = [child], receivedOn = loc
   const simple = statements.find(line => /salida|recog|recoj|recib|traer|llevar|entregar|presentar|necesita|favor de|material|uniforme|reuni[oó]n/i.test(line)) || '';
   const grounded = selection?.mode === 'model' && typeof selection.quote === 'string' && selection.quote.trim() && original.includes(selection.quote);
   const actionable = grounded && ['salida','encargo'].includes(selection.kind) && !/[¿?]/.test(selection.quote);
-  const evidence = actionable ? selection.quote : simple;
+  // Retain the whole source sentence so a short model quote cannot omit
+  // the weekday, addressee or destination of a correction.
+  const evidence = actionable ? statements.find(line => line.includes(selection.quote)) || selection.quote : simple;
   const kind = actionable ? selection.kind : /\b(?:salida|recog\w*|recoj\w*)\b/i.test(evidence) ? 'salida' : 'encargo';
   return {
     childId: child.id, childMatch: attribution(original, children, child.id), original, source, receivedOn,
@@ -83,13 +85,15 @@ export function emptyNotices() {
 
 function fingerprint(draft) {
   const text = words(draft.original.replace(/^(?:(?:reenviado(?: muchas veces)?|fwd|fw)\s*[:\n]\s*)+/i,''));
-  return [draft.childId, text, draft.date].join('|');
+  return [draft.childId, text, words(draft.evidence), draft.date].join('|');
 }
 
 export function reviewNotice(state, draft, explicitTarget = '') {
   if (!draft.childId || !draft.original || !draft.instruction?.trim() || !draft.evidence?.trim() || !draft.original.includes(draft.evidence) ||
       !validDay(draft.date) || draft.childMatch === 'other' || draft.question || !['salida','encargo'].includes(draft.kind)) return {status:'incomplete'};
-  const duplicate = state.documents.find(doc => doc.fingerprint === fingerprint(draft));
+  const signature = fingerprint(draft);
+  const duplicate = state.documents.find(doc => doc.childId === draft.childId && (doc.fingerprint === signature ||
+    fingerprint({childId:doc.childId,original:doc.original,evidence:doc.observation.evidence,date:doc.observation.date}) === signature));
   if (duplicate) return {status:'duplicate', action:state.actions.find(a => a.id === duplicate.actionId)};
   const familyActions = state.actions.filter(action => action.childId === draft.childId);
   const target = explicitTarget ? familyActions.find(action => action.id === explicitTarget) :
@@ -130,7 +134,11 @@ export function familyDraft(actions, {child, date, person, mode}) {
   if (pickup) plans.push(pickup.gate ? 'La salida es por la puerta '+pickup.gate+'.' : pickup.instruction);
   plans.push(...errands.map(a => a.instruction));
   if (mode === 'cuento') {
-    return [child.name+', esta es la historia de tu día.', 'El '+renderedDay+', '+caregiver+' va a recogerte.', ...plans, '¿Lo contamos otra vez?'].join(' ');
+    const sentences=['¿Jugamos a contar el día del '+renderedDay+', '+child.name+'?', 'Cuando llegue la hora de salir, ¿quién irá por ti? ¡'+caregiver+'!'];
+    if (pickup) sentences.push(pickup.gate ? '¿Y por dónde será la salida? Por la puerta '+pickup.gate+'.' : pickup.instruction);
+    if (errands.length) sentences.push('La escuela también dejó este mensaje:',...errands.map(a=>a.instruction));
+    sentences.push('Ahora te toca a ti: ¿cómo empieza la historia?');
+    return sentences.join(' ');
   }
   return ['Relevo de '+child.name+' · '+renderedDay, 'Recoge: '+caregiver+'.', ...plans].join('\n');
 }

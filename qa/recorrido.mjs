@@ -75,7 +75,17 @@ try {
   await ask('¿Por qué?');
   await page.locator('#ask-status').filter({hasText:'edad de Lía'}).waitFor();
   assert.match(await page.locator('#ask-status').innerText(), /Escenario ficticio/);
+  await ask('¿Cuál es el nombre de la maestra de música?');
+  await page.getByRole('button',{name:'Guardar como pregunta pendiente'}).click();
+  await ask('Necesito ayuda de emergencia');
+  await page.getByRole('button',{name:'Llamar al 911'}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Servicio nacional de emergencias'}).getAttribute('href'),'https://www.gob.mx/911/');
   await page.getByRole('button',{name:'Mi perfil',exact:true}).click();
+  await page.getByLabel('Pregunta pendiente').fill('Preguntar por la clase de música');
+  await page.getByRole('button',{name:'Guardar pregunta',exact:true}).click();
+  await page.reload();
+  assert.equal(await page.getByLabel('Pregunta pendiente').inputValue(),'Preguntar por la clase de música');
+  await page.getByRole('button',{name:'Borrar pregunta'}).click();
   await page.getByRole('button',{name:'Olvidar el último asunto'}).click();
   assert.match(await page.locator('#memory-status').innerText(), /no hay un asunto/);
   await page.getByRole('button',{name:'Familia',exact:true}).click();

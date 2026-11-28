@@ -5,7 +5,7 @@ let busy = false;
 
 async function recognize(image) {
   if (process.platform === 'darwin') {
-    return run(await localTool('./Recognize.swift'),[],image);
+    return run(await localTool('./Recognize.swift'),[],image,45000);
   }
   return run('tesseract',['stdin','stdout','-l','spa'],image);
 }

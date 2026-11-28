@@ -29,6 +29,14 @@ export async function clearExtrasData() {
   localStorage.removeItem(storeKey);
   localStorage.removeItem('mom2-encaje-v1');
 }
+export async function clearChildExtras(id) {
+  const data = read();
+  for (const link of data.links.filter(link => link.childId === id)) await revoke(link);
+  data.links = data.links.filter(link => link.childId !== id);
+  delete data.children[id];
+  write(data);
+}
+
 export function mountExtras(container,context) {
   const child = context.getChild();
   if (!child?.id) {container.replaceChildren();return;}

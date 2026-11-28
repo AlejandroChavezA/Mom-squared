@@ -19,7 +19,9 @@ function readMember(raw, id) {
     tasks: Object.fromEntries(Object.entries(raw?.tasks || {}).filter(([key, value]) =>
       ['imss-alta','imss-solicitud'].includes(key) && ['done','snoozed'].includes(value))),
     savedGardenId: GARDENS.some(g => g.id === raw?.savedGardenId) ? raw.savedGardenId : null,
-    conversation: ['home','work','paperwork','school'].includes(raw?.conversation) ? raw.conversation : null,
+    conversation: ['home','work','route','paperwork','school'].includes(raw?.conversation) ? raw.conversation : null,
+    openQuestion: typeof raw?.openQuestion === 'string' ? raw.openQuestion.slice(0,1200) : '',
+    lastDay: DAYS.some(day => day.key === raw?.lastDay) ? raw.lastDay : 'lun',
     notify: raw?.notify === true, muted: raw?.muted === true,
     snoozes: Object.fromEntries(Object.entries(raw?.snoozes || {}).filter(([k,v]) => k.length < 250 && Number.isSafeInteger(v))),
     sent: Array.isArray(raw?.sent) ? raw.sent.filter(s => typeof s === 'string').slice(-200) : [],
