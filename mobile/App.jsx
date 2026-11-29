@@ -4,6 +4,7 @@ import {
   AppState,
   BackHandler,
   Platform,
+  Pressable,
   ScrollView,
   StatusBar,
   Text,
@@ -16,6 +17,7 @@ import { dateKey, stageForChild } from '../growth.js';
 import { newMember } from '../family/household.js';
 import { MOBILE_KEY, applyToolChange, restoreStore } from './state';
 import Home from './Home';
+import AccountFamily, { SignedOut } from './sync/AccountFamily';
 import Activities from './Activities';
 import Tools from './Tools';
 import Ask from './Ask';
@@ -23,8 +25,15 @@ import { Settings, StageList } from './Settings';
 import { palette, useMomFonts } from './theme';
 import { requestAlerts, syncAlerts } from './alerts';
 
-export default function App() {
-  const [store, setStore] = useState(null),
+export default function App({ familyConnection, onSignIn } = {}) {
+  if (familyConnection === null) return <SignedOut onSignIn={onSignIn} />;
+  if (familyConnection) return <AccountFamily key={JSON.stringify([familyConnection.familyId, familyConnection.sessionKey])}
+    connection={familyConnection} FamilyApp={FamilyApp} />;
+  return <FamilyApp />;
+}
+
+function FamilyApp({ account }) {
+  const [deviceStore, setDeviceStore] = useState(null),
     [screen, setScreen] = useState('home'),
     [route, setRoute] = useState('familia');
   const [action, setAction] = useState(''),
@@ -33,7 +42,11 @@ export default function App() {
     [diskError, setDiskError] = useState(false);
   const [fontsReady, fontError] = useMomFonts();
   const writes = useRef(Promise.resolve());
+  const store = account ? account.store : deviceStore;
+  const setStore = account ? account.update : setDeviceStore;
+  const linked = Boolean(account);
   useEffect(() => {
+    if (linked) return;
     let live = true;
     (async () => {
       let raw = null,
@@ -42,21 +55,23 @@ export default function App() {
         raw = await AsyncStorage.getItem(MOBILE_KEY);
         if (Platform.OS === 'web') browser = globalThis.localStorage;
       } catch {}
-      if (live) setStore(restoreStore(raw, browser));
+      if (live) setDeviceStore(restoreStore(raw, browser));
     })();
     return () => {
       live = false;
     };
-  }, []);
+  }, [linked]);
   useEffect(() => {
-    if (!store) return;
+    if (!store || linked) return;
     const json = JSON.stringify(store);
     writes.current = writes.current
       .catch(() => {})
       .then(() => AsyncStorage.setItem(MOBILE_KEY, json))
       .then(() => setDiskError(false))
       .catch(() => setDiskError(true));
-    syncAlerts(store.family).catch(() => {});
+  }, [store, linked]);
+  useEffect(() => {
+    if (store) syncAlerts(store.family).catch(() => {});
   }, [store]);
   useEffect(() => {
     const tick = () => setToday(dateKey());
@@ -77,10 +92,11 @@ export default function App() {
     });
     return () => sub.remove();
   }, [screen]);
-  const receive = useCallback(
-    (key, value) => setStore((s) => (s ? applyToolChange(s, key, value) : s)),
-    []
-  );
+  const receiveTool = account?.receiveTool;
+  const receive = useCallback((key, value, previous) => {
+    if (receiveTool) return receiveTool(key, value, previous);
+    setStore(s => s ? applyToolChange(s, key, value) : s);
+  }, [receiveTool, setStore]);
   const home = () => {
     setFeedback('');
     setScreen('home');
@@ -158,6 +174,12 @@ export default function App() {
             Este dispositivo no pudo guardar los últimos cambios.
           </Text>
         )}
+        {!!account?.hint && screen !== 'profile' && (
+          <Pressable accessibilityRole="button" onPress={() => setScreen('profile')}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: palette.blush }}>
+            <Text accessibilityLiveRegion="polite">{account.hint}</Text>
+          </Pressable>
+        )}
         {screen === 'home' && (
           <Home
             child={child}
@@ -174,6 +196,7 @@ export default function App() {
             key={member.id + screen}
             member={member}
             creating={screen === 'add'}
+            syncPanel={account?.panel}
             notify={member.notify && !member.muted}
             pending={feedback}
             onNotifications={toggleAlerts}
