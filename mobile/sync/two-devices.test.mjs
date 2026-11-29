@@ -64,6 +64,18 @@ async function openSession(storage, remote, familyId = 'familia-1') {
   return session;
 }
 
+async function openLinkedDevice(t, server) {
+  let view;
+  const client = createLinkedFamily({
+    storage: deviceStorage(), familyId: 'familia-1', remote: server.connect(),
+    makeId: randomUUID, onChange: (next) => { view = next; },
+  });
+  t.after(() => client.close());
+  await client.open();
+  await client.sync();
+  return { client, view: () => view };
+}
+
 function confirmSchoolMessage(store, text) {
   const children = store.family.members.map(({ id, profile }) => ({ id, name: profile.childName }));
   const member = store.family.members.find(({ id }) => id === 'leo-1');
@@ -142,19 +154,8 @@ test('una herramienta abierta conserva los cambios que otro dispositivo guardó 
   local.family.active = 'leo-1';
   await server.connect().write({ baseRevision: null, operationId: randomUUID(), records: toFamilyRecords(local) });
 
-  async function openDevice() {
-    let view;
-    const client = createLinkedFamily({
-      storage: deviceStorage(), familyId: 'familia-1', remote: server.connect(),
-      makeId: randomUUID, onChange: (next) => { view = next; },
-    });
-    t.after(() => client.close());
-    await client.open();
-    await client.sync();
-    return { client, view: () => view };
-  }
-  const first = await openDevice();
-  const second = await openDevice();
+  const first = await openLinkedDevice(t, server);
+  const second = await openLinkedDevice(t, server);
   const previousStore = structuredClone(first.view().store);
   const frameFamily = JSON.parse(toolSnapshot(previousStore)[FAMILY_KEY]);
   await second.client.update((store) => {
@@ -175,4 +176,40 @@ test('una herramienta abierta conserva los cambios que otro dispositivo guardó 
   assert.equal(status, 'saved');
   assert.equal(records['leo-1'].profile.childName, 'Leonardo');
   assert.equal(records['mara-2'].profile.stageOverride, 'primaria');
+});
+
+test('las eliminaciones del reinicio de ejemplo conservan la familia vinculada y sus avisos en ambos dispositivos', async t => {
+  const server = familyServer();
+  const family = emptyStore();
+  family.family.members.push(newMember('leo-1', 'Leo', '2019-01-08', {}), newMember('mara-2', 'Mara', '2018-04-09', {}));
+  family.family.active = 'leo-1';
+  confirmSchoolMessage(family, 'Mañana la salida de Leo será por la puerta A.');
+  family.family.members[1].tasks['imss-alta'] = 'done';
+  const records = toFamilyRecords(family);
+  await server.connect().write({ baseRevision: null, operationId: randomUUID(), records });
+  const first = await openLinkedDevice(t, server);
+  const second = await openLinkedDevice(t, server);
+  await first.client.update(store => {
+    const next = structuredClone(store);
+    next.family.members[0].growth.memories = [{ date: '2026-11-28', note: 'Jugó con su hermana' }];
+    return next;
+  });
+
+  const before = first.view().store;
+  for (const key of ['mom2-extras-v1', 'mom2-encaje-v1', 'mom2-school-v1:leo-1', 'mom2-school-v1:mara-2', 'mom2-demo-v1', FAMILY_KEY]) {
+    await first.client.receiveTool(key, null, before);
+  }
+  await first.client.sync();
+  await second.client.sync();
+  assert.equal(server.commits, 1);
+  assert.deepEqual(first.view().records, records);
+  assert.deepEqual(second.view().records, records);
+  assert.deepEqual(first.view().store.family.members[0].growth.memories, before.family.members[0].growth.memories);
+
+  // El botón «Eliminar este perfil» sí guarda una selección explícita de miembros.
+  const remaining = { ...before.family, members: before.family.members.filter(member => member.id === 'mara-2'), active: 'mara-2' };
+  await first.client.receiveTool(FAMILY_KEY, JSON.stringify(remaining), before);
+  await first.client.sync();
+  await second.client.sync();
+  assert.deepEqual(second.view().records, { 'mara-2': records['mara-2'] });
 });

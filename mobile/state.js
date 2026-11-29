@@ -120,7 +120,11 @@ export function toolSnapshot({ family, shared }) {
   snapshot[extraKey] = JSON.stringify(extras);
   return snapshot;
 }
-export function applyToolChange(store, key, value) {
+export function applyToolChange(store, key, value, { linked = false } = {}) {
+  // El reinicio de la demo borra varias claves. Una baja intencional de un hijo
+  // llega con la lista familiar actualizada, que elimina también sus avisos.
+  if (linked && value === null && typeof key === 'string' &&
+      (key === FAMILY_KEY || key === extraKey || key.startsWith(schoolPrefix))) return store;
   if (key === FAMILY_KEY) {
     if (value === null) return initialStore();
     let family;

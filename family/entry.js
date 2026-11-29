@@ -61,6 +61,11 @@ if (!embedded) {
       }
     );
     Object.defineProperty(window, 'localStorage', { configurable: true, value: storage });
+    if (msg.allowDemoReset !== true) {
+      const reset = document.getElementById('reset-demo');
+      reset.hidden = true;
+      reset.disabled = true;
+    }
     for (const element of document.querySelectorAll(
       '.sidebar,.bottom-nav,.topbar,#welcome-inline,.skip-link'
     ))
@@ -80,5 +85,5 @@ if (!embedded) {
       send({ type: 'link', url: url.href });
     }
   });
-  send({ type: 'ready' });
+  send({ type: 'ready', supportsLinkedFamily: true });
 }
