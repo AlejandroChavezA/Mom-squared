@@ -51,7 +51,7 @@ function FamilyStatus({ view, client, signOut }) {
   </View>;
 }
 
-export default function AccountFamily({ connection, FamilyApp }) {
+export default function AccountFamily({ connection, FamilyApp, authEnabled }) {
   const client = useRef(null);
   const [view, setView] = useState(null);
   const [creating, setCreating] = useState(false);
@@ -96,7 +96,7 @@ export default function AccountFamily({ connection, FamilyApp }) {
   const hint = view.status === 'conflict' ? 'Revisar las dos versiones del perfil' :
     view.error ? 'Revisar el estado de sincronización' :
     view.status === 'pending' ? 'Cambios pendientes de sincronizar' : '';
-  if (view.store.family.members.length) return <FamilyApp account={{
+  if (view.store.family.members.length) return <FamilyApp authEnabled={authEnabled} account={{
     store: view.store, update: service.update, receiveTool: service.receiveTool, hint, panel,
   }} />;
   if (creating) return <SafeAreaProvider><SafeAreaView style={{ flex: 1 }}>

@@ -15,6 +15,9 @@ try {
   assert.match(await page.locator('#gardens-list article').first().innerText(),/Luz de Luna/);
   const patio = page.locator('#gardens-list article').filter({hasText:'Patio del Sol'});
   assert.match(await patio.innerText(),/No encaja/);
+  const reply = patio.getByLabel('Respuesta de la sede para Leo');
+  assert.equal(await reply.inputValue(), 'pending');
+  await reply.selectOption('waitlisted');
   await page.getByRole('button',{name:'Hoy',exact:true}).click();
   await page.locator('#ask').fill('Los martes entro al trabajo a las ocho de la mañana.');
   await page.getByRole('button',{name:'Enviar consulta'}).click();
@@ -27,8 +30,10 @@ try {
   assert.match(await patio.innerText(),/No encaja/);
   await page.locator('#day-select').selectOption('mar');
   await patio.getByRole('button',{name:'Guardar esta opción'}).click();
+  await reply.selectOption('confirmed');
   await page.getByRole('button',{name:'Hoy',exact:true}).click();
   assert.match(await page.locator('#today-saved').innerText(),/Patio del Sol/);
+  assert.match(await page.locator('#today-saved').innerText(),/Plaza confirmada · Anotado por la familia/);
   await page.getByRole('button',{name:'Ver después'}).click();
   assert.match(await page.locator('#today-next').innerText(),/pospuesto/);
   await page.getByRole('button',{name:'Retomar lo pospuesto'}).click();
@@ -37,6 +42,7 @@ try {
   await page.reload();
   await page.getByRole('heading',{name:'Prepara la solicitud de guardería'}).waitFor();
   assert.match(await page.locator('#today-saved').innerText(),/Patio del Sol/);
+  assert.match(await page.locator('#today-saved').innerText(),/Plaza confirmada/);
   await page.getByRole('button',{name:'Mi perfil',exact:true}).click();
   assert.equal(await page.locator('[name=schedule-mar]').inputValue(),'08:00');
   assert.equal(await page.locator('[name=schedule-mie]').inputValue(),'07:00');
@@ -97,9 +103,9 @@ try {
   await page.getByRole('button',{name:'Hoy',exact:true}).click();
   await ask('Tengo quince minutos');
   await page.locator('[data-view=familia]:visible').waitFor();
-  const ax = await page.locator('main').ariaSnapshot();
+  const ax = await page.getByRole('main').ariaSnapshot();
   assert.match(ax,/Mostrar pendientes de/);
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 });
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.context().setOffline(true);
@@ -107,7 +113,16 @@ try {
   await page.getByRole('button',{name:'Hoy',exact:true}).click();
   await page.getByRole('heading',{name:'Hoy con Leo'}).waitFor();
   await ask('Los jueves entro a las nueve de la mañana');
-  await page.locator('#ask-status').filter({hasText:'editar tu horario'}).waitFor();
+  await page.getByRole('button',{name:'Confirmar y comparar'}).waitFor();
+  assert.match(await page.locator('#interpretation').innerText(), /Jueves · 07:00 → 09:00/);
+  await page.locator('#ask').fill('Los viernes entro a las ocho de la mañana');
+  assert.equal(await page.locator('#interpretation').isHidden(), true);
+  await page.getByRole('button',{name:'Enviar consulta'}).click();
+  await page.getByRole('button',{name:'Confirmar y comparar'}).click();
+  assert.equal(await page.locator('#day-select').inputValue(),'vie');
+  await page.getByRole('button',{name:'Mi perfil',exact:true}).click();
+  assert.equal(await page.locator('[name=schedule-jue]').inputValue(),'07:00');
+  assert.equal(await page.locator('[name=schedule-vie]').inputValue(),'08:00');
   await page.context().setOffline(false);
   await page.getByRole('button',{name:'Mi perfil',exact:true}).click();
   page.once('dialog',d=>d.accept());

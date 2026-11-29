@@ -24,6 +24,7 @@ export default function Activities({
   onUpdate,
   onOpenTools,
   onBack,
+  backLabel = '‹ Volver a Hoy',
 }) {
   if (!member?.profile) return null;
   const props = { member, stage, action, childrenProfiles, onUpdate };
@@ -31,7 +32,7 @@ export default function Activities({
   return (
     <View key={[member.id, stage?.id, action].join('/')} style={ui.page}>
       <Button kind="quiet" onPress={onBack}>
-        ‹ Volver a Hoy
+        {backLabel}
       </Button>
       <View style={ui.stack}>
         <Text accessibilityRole="header" style={ui.title}>

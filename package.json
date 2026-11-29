@@ -7,13 +7,13 @@
     "start": "node scripts/start.mjs",
     "dev": "node scripts/start.mjs",
     "test": "node --test",
-    "test:navegador": "node qa/recorrido.mjs",
+    "test:navegador": "node qa/recorrido.mjs && node qa/almacenamiento-web.mjs",
     "web": "node scripts/start.mjs --web",
     "ios": "node scripts/start.mjs --ios",
     "android": "node scripts/start.mjs --android",
     "server": "node server.mjs",
     "export": "expo export --platform all",
-    "test:expo": "node qa/crecimiento-expo.mjs && node qa/bridge-expo.mjs"
+    "test:expo": "node qa/crecimiento-expo.mjs && node qa/bridge-expo.mjs && node qa/recuperacion-expo.mjs && node qa/agenda-recuerdos-expo.mjs && node qa/navegacion-expo.mjs && node qa/empleo-expo.mjs"
   },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"

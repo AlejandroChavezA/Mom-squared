@@ -2,6 +2,11 @@ node_modules/
 .DS_Store
 .expo/
 dist/
+dist-landing/
 ios/
 android/
-.env*.local
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/

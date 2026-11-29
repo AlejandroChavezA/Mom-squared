@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { DAYS } from '../demo-data.js';
-import { readSchedule } from '../si/schedule.mjs';
+import { isJobSearchIntent } from '../extras/jobs-search.js';
+import { completeSchedulePeriod, isScheduleAnswer, readSchedule } from '../si/schedule.mjs';
 import { backendURL } from './backend';
+import JobSearchButton from './jobs/JobSearchButton';
 import { Action, layout } from './Settings';
 import { palette as p } from './theme';
 
@@ -10,9 +12,37 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
   const [value, setValue] = useState(''),
     [result, setResult] = useState(null),
     [busy, setBusy] = useState(false);
+  const pending = useRef(null);
+  const clarification = useRef(null);
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = null;
+    clarification.current = null;
+  }, [member.id]);
+  const edit = (input) => {
+    pending.current?.abort();
+    pending.current = null;
+    setBusy(false);
+    setResult(null);
+    setValue(input);
+  };
   const ask = async () => {
-    const text = value.trim();
-    if (!text || busy) return;
+    const input = value.trim();
+    if (!input || pending.current) return;
+    const followUp = completeSchedulePeriod(clarification.current, input);
+    if (followUp?.question) {
+      setResult({ text: followUp.question });
+      return;
+    }
+    const text = followUp?.text || input;
+    clarification.current = null;
+    if (isJobSearchIntent(text)) {
+      setResult({ text: 'Explora vacantes por puesto, ciudad, modalidad y jornada.', jobs: true });
+      return;
+    }
+    const request = new AbortController();
+    pending.current = request;
+    setResult(null);
     setBusy(true);
     try {
       const normalized = text
@@ -28,26 +58,34 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
           Object.keys(local.changes).length ||
           /horario|jornada|turno|trabajo/.test(normalized))
       ) {
+        const timer = setTimeout(() => request.abort(), 18000);
         try {
           const r = await fetch(url + '/api/interpret', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text }),
-            signal: AbortSignal.timeout(18000),
+            signal: request.signal,
           });
-          if (r.ok) parsed = await r.json();
+          if (r.ok) {
+            const answer = await r.json();
+            if (isScheduleAnswer(answer)) parsed = answer;
+          }
         } catch {
           /* Las reglas también funcionan sin red. */
+        } finally {
+          clearTimeout(timer);
         }
       }
+      if (pending.current !== request) return;
       if (parsed.question) {
+        clarification.current = { text, question: parsed.question };
         setResult({ text: parsed.question });
         return;
       }
       const changes = Object.fromEntries(
         DAYS.filter(
           (d) =>
-            /^([01]\d|2[0-3]):[0-5]\d$/.test(parsed.changes?.[d.key]) &&
+            parsed.changes[d.key] &&
             parsed.changes[d.key] !== member.profile.schedule[d.key]
         ).map((d) => [d.key, parsed.changes[d.key]])
       );
@@ -62,6 +100,10 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
               ? 'alfre.si interpretó este horario.'
               : 'Interpretado con las reglas de horarios.',
         });
+        return;
+      }
+      if (Object.keys(parsed.changes).length) {
+        setResult({ text: 'Ese horario ya está guardado para los días que indicaste.' });
         return;
       }
       let id;
@@ -103,7 +145,10 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
         question: text,
       });
     } finally {
-      setBusy(false);
+      if (pending.current === request) {
+        pending.current = null;
+        setBusy(false);
+      }
     }
   };
   return (
@@ -122,13 +167,10 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
         placeholderTextColor={p.muted}
         value={value}
         maxLength={1200}
-        onChangeText={(v) => {
-          setValue(v);
-          setResult(null);
-        }}
+        onChangeText={edit}
         style={[layout.input, { minHeight: 95, textAlignVertical: 'top' }]}
       />
-      <Action primary onPress={ask}>
+      <Action primary disabled={busy || !value.trim()} onPress={ask}>
         {busy ? 'Revisando…' : 'Enviar pregunta'}
       </Action>
       {!!result && (
@@ -137,6 +179,7 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
             {result.text}
           </Text>
           {!!result.source && <Text style={layout.muted}>{result.source}</Text>}
+          {result.jobs && <JobSearchButton onPress={() => onAction('empleo')} />}
           {result.changes && (
             <Action
               primary
@@ -168,12 +211,10 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
         <View style={layout.card}>
           <Text style={layout.label}>Pregunta pendiente</Text>
           <Text style={layout.body}>{member.openQuestion}</Text>
-          <Action
-            onPress={() => {
-              setValue(member.openQuestion);
-              setResult(null);
-            }}
-          >
+          <Action onPress={() => {
+            clarification.current = null;
+            edit(member.openQuestion);
+          }}>
             Retomar pregunta
           </Action>
           <Action onPress={() => onUpdate((m) => ({ ...m, openQuestion: '' }))}>Borrar pregunta</Action>

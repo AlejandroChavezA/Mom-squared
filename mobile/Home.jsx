@@ -1,6 +1,7 @@
 import React, {useRef} from 'react';
 import {Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {STAGES} from '../growth.js';
+import JobSearchButton from './jobs/JobSearchButton';
 import {fonts, palette} from './theme';
 
 const brandMark = require('../brand/logo-m2.png');
@@ -47,52 +48,103 @@ function ageText(months) {
   return yearsLabel + ' y ' + (rest === 1 ? '1 mes' : rest + ' meses');
 }
 
-function ActionCard({action, primary, wide, onPress}) {
+function ActionRow({ action, primary, onPress }) {
   const detailId = 'action-detail-' + action.id;
-  return <View style={[styles.action, wide && styles.wideAction, primary && styles.primaryAction]}>
-    <View style={[styles.actionIcon, primary && styles.primaryIcon]}>
-      <Icon name={action.id} color={primary ? palette.plum : palette.lavender} />
+  return (
+    <View style={[styles.action, primary && styles.primaryAction]}>
+      <View style={[styles.actionIcon, primary && styles.primaryIcon]}>
+        <Icon name={action.id} color={primary ? palette.plum : palette.lavender} />
+      </View>
+      <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.actionCopy}>
+        <Text style={[styles.actionTitle, primary && styles.primaryTitle]}>{action.title}</Text>
+        <Text nativeID={detailId} style={[styles.detail, primary && styles.primaryDetail]}>{action.detail}</Text>
+      </View>
+      <Icon name="chevron" size={17} color={primary ? palette.plum : palette.lavender} />
+      <Pressable accessibilityRole="button" accessibilityLabel={action.title} accessibilityHint={action.detail}
+        aria-describedby={detailId} onPress={onPress}
+        style={({pressed, focused}) => [styles.actionHit, pressed && styles.actionHighlight, focused && styles.focused]}/>
     </View>
-    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.actionCopy}>
-      <Text style={styles.actionTitle}>{action.title}</Text>
-      <Text nativeID={detailId} style={[styles.detail, primary && styles.primaryDetail]}>{action.detail}</Text>
-    </View>
-    <View style={wide ? styles.desktopArrow : styles.actionArrow}>
-      <Icon name="arrow" size={19} color={primary ? palette.charcoal : palette.lavender}/>
-    </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={action.title}
-      aria-describedby={detailId} accessibilityHint={action.detail} onPress={onPress}
-      style={({pressed}) => [styles.actionHitArea, pressed && styles.actionHighlight]}/>
-  </View>;
+  );
 }
 
-export default function Home({child, stage, onAction, onProfile, childrenList = [], onSelectChild, onExplore}) {
+function HeaderButton({ label, icon, onPress, accessibleLabel, profile }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibleLabel || label} onPress={onPress}
+    style={({pressed, focused}) => [styles.headerButton, profile && styles.profileButton,
+      pressed && styles.pressed, focused && styles.focused]}>
+    <Icon name={icon} size={17}/>
+    <Text style={styles.headerLabel}>{label}</Text>
+  </Pressable>;
+}
+
+export default function Home({
+  child, stage, today, onAction, onProfile, childrenList = [], onSelectChild, onExplore, onAgenda, onMemories, agendaPreview,
+}) {
   const {width, fontScale} = useWindowDimensions();
-  const landscape = width >= 680 && fontScale < 1.65;
-  const wideCards = width >= 840 && fontScale < 1.45;
+  const compact = width < 620 || fontScale >= 1.6;
+  const wide = width >= 850 && fontScale < 1.5;
+  const tiny = width < 365 || fontScale >= 1.4;
   const name = child?.name || 'tu familia';
   const age = ageText(stage.ageMonths);
+  const date = (today ? new Date(today + 'T12:00:00') : new Date()).toLocaleDateString('es-MX', {
+    weekday: 'long', day: 'numeric', month: 'long',
+  });
   const tabs = useRef(new Map());
   let art = stageArt[stage.id];
   if ((stage.id === 'bebe' || stage.id === 'primera-infancia') && stage.ageMonths >= 48) {
-    // Keep the family's chosen activities while showing artwork for the child's age.
     const ageStage = STAGES.findLast(item => stage.ageMonths >= item.minMonths);
     art = stageArt[ageStage.id];
   }
-  const next = stage.next;
+  const ask = <Pressable accessibilityRole="button" accessibilityLabel="Hablar con alfre.si"
+    accessibilityHint="Abre la SI de Mom² para consultar la etapa o el horario de tu familia."
+    onPress={() => onAction('preguntar')} style={({pressed, focused}) => [styles.ask,
+      compact && styles.askMobile, pressed && styles.pressed, focused && styles.focused]}>
+    <Icon name="escuela" size={19} color={palette.plum}/>
+    <Text style={styles.askLabel}>Hablar con alfre.si</Text>
+  </Pressable>;
+  const agenda = agendaPreview || (onAgenda && (
+    <HeaderButton label="Mi agenda" icon="salida" onPress={onAgenda}/>
+  ));
+  const actions = (
+    <View style={styles.actionSection}>
+      <Text accessibilityRole="header" style={[styles.sectionHeading, wide && styles.sectionHeadingWide]}>Para hoy</Text>
+      <Text style={styles.sectionSummary}>{stage.summary}</Text>
+      <View style={styles.actionList}>
+        {stage.actions.map((action, index) => <ActionRow key={action.id} action={action} primary={index === 0}
+          onPress={() => onAction(action.id)}/>)}
+      </View>
+    </View>
+  );
+  const next = (
+    <View style={styles.next}>
+      <View style={styles.nextIntro}>
+        <Icon name="steps" size={19}/>
+        <Text style={styles.nextLabel}>{stage.next ? 'La siguiente etapa' : 'Etapas de crecimiento'}</Text>
+      </View>
+      {stage.next && <>
+        <Text accessibilityRole="header" style={styles.nextTitle}>{stage.next.title}</Text>
+        <Text style={styles.detail}>{stage.next.detail}</Text>
+      </>}
+      <Pressable accessibilityRole="button" onPress={onExplore} style={({pressed, focused}) => [
+        styles.explore, pressed && styles.pressed, focused && styles.focused]}>
+        <Text style={styles.exploreText}>Explorar las etapas</Text>
+        <Icon name="arrow" size={15}/>
+      </Pressable>
+    </View>
+  );
+  const jobs = <JobSearchButton quiet onPress={() => onAction('empleo')} detail="Compara vacantes, guarderías y cuánto te quedaría al mes." />;
   return <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}
     showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-    <View style={[styles.page, landscape && styles.pageWide]}>
+    <View style={[styles.page, !compact && styles.pageWide]}>
       <View style={styles.topbar}>
-        <View accessible accessibilityRole="image" accessibilityLabel="Mom al cuadrado">
-          <Image source={brandMark} accessible={false} resizeMode="contain" style={[styles.mark, landscape && styles.markWide]}/>
+        <View accessible accessibilityRole="image" accessibilityLabel="Mom al cuadrado" style={styles.brand}>
+          <Image source={brandMark} accessible={false} resizeMode="contain" style={styles.mark}/>
+          {!tiny && <Text accessible={false} style={styles.wordmark}>Mom²</Text>}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Abrir mi perfil" onPress={onProfile}
-          style={({pressed}) => [styles.profile, pressed && styles.pressed]}>
-          <Icon name="person" size={18}/><Text style={styles.profileLabel}>Mi perfil</Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          {onMemories && <HeaderButton label="Mis recuerdos" icon="aprendizaje" onPress={onMemories}/>}
+          <HeaderButton label="Mi perfil" accessibleLabel="Abrir mi perfil" icon="person" onPress={onProfile} profile/>
+        </View>
       </View>
-
       {childrenList.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist" accessibilityLabel="Elegir el perfil de un hijo o hija"
         contentContainerStyle={styles.childOptions} keyboardShouldPersistTaps="handled">
@@ -112,7 +164,7 @@ export default function Home({child, stage, onAction, onProfile, childrenList = 
             },
           } : {};
           return <Pressable key={member.id} {...webKeys}
-            ref={element => { if (element) tabs.current.set(member.id,element); else tabs.current.delete(member.id); }} accessibilityRole="tab" accessibilityState={{selected}}
+            ref={element => { if (element) tabs.current.set(member.id,element); else tabs.current.delete(member.id); }} accessibilityRole="tab" accessibilityState={{selected}} aria-selected={selected}
             accessibilityLabel={'Ver el día de ' + member.name} onPress={() => onSelectChild(member.id)}
             style={({pressed}) => [styles.childOption, selected && styles.currentOption, pressed && styles.pressed]}>
             <Text style={[styles.childName, selected && styles.currentName]}>{member.name}</Text>
@@ -120,107 +172,105 @@ export default function Home({child, stage, onAction, onProfile, childrenList = 
         })}
       </ScrollView>}
 
-      <View style={styles.greeting}>
-        <Text accessibilityRole="header" style={[styles.title, landscape && styles.titleWide]}>Hoy con {name}</Text>
-        {!!age && <Text style={styles.age}>{age}</Text>}
-      </View>
 
-      <View style={[styles.hero, landscape && styles.heroWide]}>
-        {!!art && <View style={[styles.artPanel, landscape && styles.artWide]}>
-          <Image accessible={false} source={art} resizeMode="cover" style={styles.art}/>
-        </View>}
-        <View style={[styles.stageCopy, landscape && styles.stageWide]}>
-          <Text style={styles.stageLabel}>{stage.source === 'familia' ? 'Etapa que eligió tu familia' : 'Etapa actual'}</Text>
-          <Text accessibilityRole="header" style={[styles.stageTitle, landscape && styles.stageTitleWide]}>{stage.title}</Text>
-          <Text style={styles.stageSummary}>{stage.summary}</Text>
+      <View style={[styles.hero, !compact && styles.heroWide]}>
+        <View style={[styles.heroTop, !compact && styles.heroTopWide]}>
+          <View style={[styles.heroCopy, !compact && styles.heroCopyWide]}>
+            <Text style={[styles.date, compact && styles.dateMobile]}>{date.charAt(0).toUpperCase() + date.slice(1)}</Text>
+            <Text accessibilityRole="header" style={[styles.title, !compact && styles.titleWide, tiny && styles.titleSmall]}>Hoy con {name}</Text>
+            <Text style={[styles.stage, !compact && styles.stageWide]}>
+              {stage.title}{age ? ' · ' + age : ''}
+            </Text>
+            {stage.source === 'familia' && <Text style={styles.source}>Etapa elegida por la familia</Text>}
+            {ask}
+          </View>
+          {!!art && <View style={[styles.artPanel, !compact && styles.artWide]}>
+            <Image accessible={false} source={art} resizeMode="cover" style={styles.photo}/>
+          </View>}
         </View>
       </View>
-
-      <Pressable accessibilityRole="button" accessibilityLabel="Hablar con alfre.si" accessibilityHint="Abre la SI de Mom² para consultar la etapa o el horario de tu familia."
-        onPress={() => onAction('preguntar')} style={({pressed}) => [styles.ask, pressed && styles.pressed]}>
-        <View style={styles.askIcon}><Icon name="escuela" size={21} color={palette.ivory}/></View>
-        <Text style={styles.askLabel}>Hablar con alfre.si</Text><Icon name="chevron" size={17}/>
-      </Pressable>
-
-      <Text accessibilityRole="header" style={styles.sectionHeading}>Para hoy</Text>
-      <View style={[styles.actions, wideCards && styles.actionsWide]}>
-        {stage.actions.map((action, i) => <ActionCard key={action.id} action={action} primary={i === 0}
-          wide={wideCards} onPress={() => onAction(action.id)}/>)}
-      </View>
-
-      <View style={styles.next}>
-        <View style={styles.nextHeader}>
-          <Icon name="steps" size={20}/>
-          <Text style={styles.nextLabel}>{next ? 'La siguiente etapa' : 'Etapas de crecimiento'}</Text>
+      {wide ? (
+        <View style={styles.columns}>
+          <View style={styles.mainColumn}>{actions}</View>
+          <View style={styles.sideColumn}>{agenda}{next}{jobs}</View>
         </View>
-        {next && <View style={styles.nextText}>
-          <Text accessibilityRole="header" style={styles.nextTitle}>{next.title}</Text>
-          <Text style={styles.detail}>{next.detail}</Text>
-        </View>}
-        <Pressable accessibilityRole="button" onPress={onExplore}
-          style={({pressed}) => [styles.explore, pressed && styles.pressed]}>
-          <Text style={styles.exploreText}>Explorar las etapas</Text><Icon name="arrow" size={16}/>
-        </Pressable>
-      </View>
+      ) : (
+        <View style={styles.mobileStack}>{agenda}{actions}{next}{jobs}</View>
+      )}
     </View>
   </ScrollView>;
 }
 
 const styles = StyleSheet.create({
-  screen:{flex:1, backgroundColor:palette.ivory},
-  scroll:{alignItems:'center', flexGrow:1},
-  page:{width:'100%', maxWidth:1120, paddingHorizontal:18, paddingTop:12, paddingBottom:32},
-  pageWide:{paddingHorizontal:36, paddingTop:18, paddingBottom:44},
-  topbar:{flexDirection:'row', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10, marginBottom:22},
-  mark:{width:48, height:33},
-  markWide:{width:56, height:38},
-  profile:{minHeight:44, paddingHorizontal:14, flexDirection:'row', gap:7, alignItems:'center', justifyContent:'center', borderWidth:1, borderColor:'#D9D1DD', backgroundColor:palette.surface, borderRadius:24},
-  profileLabel:{fontFamily:fonts.strong, color:palette.lavender, fontSize:13},
-  childOptions:{flexDirection:'row', gap:8, paddingBottom:14},
-  childOption:{justifyContent:'center', minHeight:44, paddingHorizontal:15, paddingVertical:7, borderWidth:1, borderColor:'#CFC6D7', borderRadius:22, backgroundColor:palette.surface},
-  currentOption:{borderColor:palette.lavender, backgroundColor:palette.lavender},
-  childName:{fontFamily:fonts.strong, fontSize:14, color:palette.lavender},
-  currentName:{color:palette.ivory},
-  greeting:{marginBottom:14, gap:2},
-  title:{fontFamily:fonts.heading, color:palette.charcoal, fontSize:34, lineHeight:43, letterSpacing:-1.8},
-  titleWide:{fontSize:44, lineHeight:56, letterSpacing:-2.15},
-  age:{fontFamily:fonts.body, fontSize:14, lineHeight:21, color:palette.muted},
-  hero:{backgroundColor:palette.lavender, borderRadius:20, overflow:'hidden'},
-  heroWide:{flexDirection:'row-reverse', alignItems:'stretch', minHeight:208},
-  artPanel:{height:146, width:'100%', overflow:'hidden', backgroundColor:palette.blush},
-  artWide:{height:'auto', width:'45%', minHeight:208},
-  art:{width:'100%', height:'100%', position:'absolute'},
-  stageCopy:{paddingVertical:18, paddingHorizontal:20, gap:5},
-  stageWide:{flex:1, justifyContent:'center', paddingHorizontal:28, paddingVertical:24},
-  stageLabel:{fontFamily:fonts.strong, fontSize:12, lineHeight:18, color:palette.blush},
-  stageTitle:{fontFamily:fonts.heading, fontSize:26, lineHeight:33, letterSpacing:-.95, color:palette.ivory},
-  stageTitleWide:{fontSize:34, lineHeight:43, letterSpacing:-1.3},
-  stageSummary:{fontFamily:fonts.body, fontSize:14, lineHeight:21, maxWidth:480, color:palette.ivory},
-  ask:{marginTop:11, minHeight:52, flexDirection:'row', alignItems:'center', paddingVertical:7, paddingHorizontal:12, gap:11, borderRadius:14, borderWidth:1, borderColor:'#CFC5D9', backgroundColor:palette.surface},
-  askIcon:{width:34, height:34, alignItems:'center', justifyContent:'center', borderRadius:10, backgroundColor:palette.lavender},
-  askLabel:{flex:1, fontFamily:fonts.strong, color:palette.lavender, fontSize:15, lineHeight:22},
-  sectionHeading:{fontFamily:fonts.heading, fontSize:23, lineHeight:31, letterSpacing:-.8, color:palette.charcoal, marginTop:23, marginBottom:11},
-  actions:{gap:9},
-  actionsWide:{flexDirection:'row', alignItems:'stretch', gap:13},
-  action:{minHeight:88, flexDirection:'row', alignItems:'center', padding:14, gap:11, borderWidth:1, borderColor:palette.line, borderRadius:16, backgroundColor:palette.surface},
-  wideAction:{flex:1, alignItems:'flex-start', justifyContent:'flex-start', flexDirection:'column', padding:19, gap:12},
-  primaryAction:{backgroundColor:palette.salmon, borderColor:palette.salmon},
-  actionIcon:{width:38, height:38, borderRadius:12, backgroundColor:palette.tint, alignItems:'center', justifyContent:'center'},
-  primaryIcon:{backgroundColor:'#F7D3C6'},
-  actionCopy:{flex:1, alignSelf:'stretch', justifyContent:'center', gap:3},
-  actionTitle:{fontFamily:fonts.heading, color:palette.charcoal, fontSize:16, lineHeight:22, letterSpacing:-.35},
-  detail:{fontFamily:fonts.body, color:palette.muted, fontSize:14, lineHeight:21},
-  primaryDetail:{color:'#40363C'},
-  actionArrow:{alignSelf:'center'},
-  actionHitArea:{position:'absolute', top:0, right:0, bottom:0, left:0, borderRadius:16},
-  actionHighlight:{backgroundColor:'rgba(81,68,119,0.12)'},
-  desktopArrow:{alignSelf:'flex-end'},
-  next:{marginTop:20, padding:18, gap:7, borderRadius:16, backgroundColor:palette.tint},
-  nextHeader:{flexDirection:'row', alignItems:'center', gap:7},
-  nextLabel:{fontFamily:fonts.strong, fontSize:13, lineHeight:19, color:palette.lavender, flexShrink:1},
-  nextText:{gap:3},
-  nextTitle:{fontFamily:fonts.heading, color:palette.charcoal, fontSize:19, lineHeight:26, letterSpacing:-.5},
-  explore:{alignSelf:'flex-start', flexDirection:'row', alignItems:'center', gap:7, minHeight:44, paddingHorizontal:1},
-  exploreText:{color:palette.lavender, fontFamily:fonts.strong, fontSize:14, lineHeight:20, flexShrink:1},
-  pressed:{opacity:.78},
+  screen: { flex: 1, backgroundColor: palette.ivory },
+  scroll: { alignItems: 'center', flexGrow: 1 },
+  page: { width: '100%', maxWidth: 1250, paddingHorizontal: 16, paddingBottom: 36 },
+  pageWide: { paddingHorizontal: 38, paddingBottom: 56 },
+  topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6,
+    paddingVertical: 10, marginBottom: 10, borderBottomColor: '#DBD4DC', borderBottomWidth: 1 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  mark: { width: 37, height: 29 },
+  wordmark: { color: palette.lavender, fontFamily: fonts.heading, fontSize: 22, letterSpacing: -1.3 },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
+  headerButton: { minHeight: 44, paddingHorizontal: 9, paddingVertical: 7, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 13 },
+  profileButton: { borderWidth: 1, borderColor: '#D6CEDA', backgroundColor: palette.surface, paddingHorizontal: 12 },
+  headerLabel: { color: palette.lavender, fontFamily: fonts.strong, fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  childOptions: { flexDirection: 'row', gap: 8, paddingVertical: 5, paddingBottom: 12 },
+  childOption: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: '#CFC6D7',
+    borderRadius: 18, paddingVertical: 6, paddingHorizontal: 15, backgroundColor: palette.surface },
+  currentOption: { backgroundColor: palette.lavender, borderColor: palette.lavender },
+  childName: { fontFamily: fonts.strong, fontSize: 14, color: palette.lavender },
+  currentName: { color: palette.ivory },
+  hero: { marginTop: 4, backgroundColor: palette.lavender, borderRadius: 23, overflow: 'hidden' },
+  heroWide: { marginTop: 12, borderRadius: 29 },
+  heroTop: { flexDirection: 'row', alignItems: 'stretch', minHeight: 192 },
+  heroTopWide: { minHeight: 268 },
+  heroCopy: { flex: 1, minWidth: 0, alignSelf: 'center', paddingLeft: 18, paddingRight: 8, paddingVertical: 16, gap: 5 },
+  heroCopyWide: { paddingLeft: 38, paddingRight: 18, paddingVertical: 28, gap: 6 },
+  date: { fontFamily: fonts.strong, fontSize: 14, lineHeight: 21, color: palette.blush },
+  dateMobile: { fontSize: 12, lineHeight: 18 },
+  title: { fontFamily: fonts.heading, color: palette.ivory, fontSize: 35, lineHeight: 41, letterSpacing: -1.8 },
+  titleWide: { fontSize: 55, lineHeight: 65, letterSpacing: -2.8 },
+  titleSmall: { fontSize: 30, lineHeight: 36, letterSpacing: -1.3 },
+  stage: { fontFamily: fonts.strong, fontSize: 14, lineHeight: 20, color: palette.ivory },
+  stageWide: { fontSize: 17, lineHeight: 25 },
+  source: { color: palette.blush, fontSize: 12, lineHeight: 18, fontFamily: fonts.body },
+  artPanel: { width: '36%', overflow: 'hidden', backgroundColor: palette.blush, borderTopLeftRadius: 75, borderBottomLeftRadius: 9 },
+  artWide: { width: '44%', borderTopLeftRadius: 145, borderBottomLeftRadius: 18 },
+  photo: { position: 'absolute', width: '100%', height: '100%' },
+  ask: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 13,
+    backgroundColor: palette.blush, paddingVertical: 9, paddingHorizontal: 15, marginTop: 8 },
+  askMobile: { maxWidth: '100%', marginTop: 8, paddingHorizontal: 9, gap: 5 },
+  askLabel: { color: palette.plum, fontFamily: fonts.strong, fontSize: 14, lineHeight: 20, flexShrink: 1 },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 30, marginTop: 28 },
+  mainColumn: { flex: 1.55, minWidth: 0 },
+  sideColumn: { flex: 1, minWidth: 0, gap: 16 },
+  mobileStack: { marginTop: 17, gap: 20 },
+  actionSection: { gap: 5 },
+  sectionHeading: { fontFamily: fonts.heading, color: palette.charcoal, letterSpacing: -1, fontSize: 25, lineHeight: 33 },
+  sectionHeadingWide: { fontSize: 31, lineHeight: 40, letterSpacing: -1.3 },
+  sectionSummary: { fontFamily: fonts.body, color: palette.muted, fontSize: 15, lineHeight: 22, maxWidth: 540 },
+  actionList: { marginTop: 10 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 5, paddingVertical: 15,
+    borderBottomWidth: 1, borderBottomColor: '#DAD3DA', minHeight: 78 },
+  primaryAction: { backgroundColor: palette.salmon, paddingHorizontal: 16, paddingVertical: 18,
+    borderRadius: 18, borderBottomWidth: 0, minHeight: 90 },
+  actionCopy: { flex: 1, minWidth: 0, gap: 4 },
+  actionIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  primaryIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#F4C9BA' },
+  actionTitle: { color: palette.charcoal, fontFamily: fonts.heading, fontSize: 16, lineHeight: 22, letterSpacing: -.4 },
+  primaryTitle: { fontSize: 19, lineHeight: 25, letterSpacing: -.6 },
+  detail: { fontFamily: fonts.body, color: palette.muted, fontSize: 14, lineHeight: 21 },
+  primaryDetail: { color: '#40363C' },
+  actionHit: { ...StyleSheet.absoluteFillObject, borderRadius: 15 },
+  actionHighlight: { backgroundColor: 'rgba(81,68,119,0.12)' },
+  next: { paddingHorizontal: 4, paddingVertical: 7, gap: 5 },
+  nextIntro: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  nextLabel: { fontFamily: fonts.strong, fontSize: 13, lineHeight: 19, color: palette.lavender, flexShrink: 1 },
+  nextTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 27, color: palette.plum, letterSpacing: -.6 },
+  explore: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start' },
+  exploreText: { color: palette.lavender, fontFamily: fonts.strong, fontSize: 14, lineHeight: 20, flexShrink: 1 },
+  focused: { borderColor: palette.lilac, borderWidth: 2 },
+  pressed: { opacity: .78 },
 });

@@ -1,7 +1,7 @@
 import {dateKey,stageForChild} from './growth.js';
 import {fillStageSelector, growthAnswer, openGrowthAction, renderGrowth, usesDaycare} from './growth-web.js';
 import { DAYS, GARDENS } from './demo-data.js';
-import { capacityLabel, evaluateGarden, nextAction, transitionTask } from './planner.js';
+import { capacityLabel, evaluateGarden, gardenReplyLabel, GARDEN_REPLIES, nextAction, recordGardenReply, transitionTask } from './planner.js';
 
 import {FAMILY_KEY, LEGACY_KEY, loadFamily, newMember, saveFamily} from './family/household.js';
 import {attachDictation, cancelDictation} from './family/voice.js';
@@ -9,6 +9,7 @@ import {disableBackgroundPush, enableBackgroundPush, prepareBackgroundPush, sync
 import {refreshDeviceReminders, updateReminders} from './family/reminders.js';
 import {mountSchool, getSchoolActions, clearSchoolData, clearSchoolChild} from './school/ui.js';
 import {mountExtras, clearExtrasData, clearChildExtras, showMomentsForRequest} from './extras/family.js';
+import {isJobSearchIntent} from './extras/jobs-search.js';
 
 const VALID_VIEWS = new Set(['hoy', 'guarderias', 'familia', 'perfil']);
 const dayKeys = DAYS.map(day => day.key);
@@ -17,13 +18,32 @@ const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const $ = selector => document.querySelector(selector);
 const local = {getItem: key => localStorage.getItem(key), setItem: (key,v) => localStorage.setItem(key,v), removeItem: key => localStorage.removeItem(key)};
-let family = loadFamily(local);
+async function openFamily() {
+  const panel = $('#family-read-error');
+  const retry = $('#retry-family-read');
+  const surfaces = [...document.querySelectorAll('.app-shell, .bottom-nav, .skip-link')].filter(el => !el.hidden);
+  while (true) {
+    try {
+      const loaded = loadFamily(local);
+      panel.hidden = true;
+      for (const el of surfaces) el.hidden = false;
+      return loaded;
+    } catch {
+      for (const el of surfaces) el.hidden = true;
+      panel.hidden = false;
+      retry.focus();
+      await new Promise(resolve => retry.addEventListener('click', resolve, {once:true}));
+    }
+  }
+}
+let family = await openFamily();
 let state = family.members.find(member => member.id === family.active);
 let selectedDay = state.lastDay;
 let proposal = null;
 let clarification = '';
 let requestNumber = 0;
 let storageUnavailable = false;
+let retryRemoval = false;
 let registration;
 let refreshing = false;
 let remindersChanged = false;
@@ -31,14 +51,32 @@ let gardenOrder = ['home','work'].includes(state.conversation) ? state.conversat
 let familyToolsFor;
 let pendingMoment = '';
 
-function persist() {
+function persist(remove = false) {
   state.lastDay = selectedDay;
   family.members[family.members.findIndex(member => member.id === state.id)] = state;
   try {
-    saveFamily(local, family);
+    if (remove) {
+      local.removeItem(LEGACY_KEY);
+      local.removeItem(FAMILY_KEY);
+    } else {
+      saveFamily(local, family);
+    }
     storageUnavailable = false;
-  } catch { storageUnavailable = true; }
+  } catch {
+    storageUnavailable = true;
+  }
+  retryRemoval = remove && storageUnavailable;
+  $('#family-write-error').hidden = !storageUnavailable;
 }
+$('#retry-family-write').addEventListener('click', () => {
+  const removing = retryRemoval;
+  persist(removing);
+  if (storageUnavailable) return;
+  renderGardens();
+  const view = $('[data-view]:not([hidden])').dataset.view;
+  const status = {hoy:'#ask-status', guarderias:'#gardens-status', perfil:'#save-profile-status', familia:'#reminder-status'};
+  $(status[view]).textContent = removing ? 'Datos guardados eliminados.' : 'Cambios guardados en este navegador.';
+});
 
 function childOf(member) {
   return {id: member.id, name: member.profile.childName, birthDate: member.profile.birthDate, stageOverride:member.profile.stageOverride, stage:stageForChild(member.profile)};
@@ -168,6 +206,12 @@ function visit(view) {
 
 function showView(view) {
   view = VALID_VIEWS.has(view) ? view : 'hoy';
+  if (view !== 'hoy') {
+    requestNumber++;
+    clarification = '';
+    resetProposal();
+    $('#ask-status').textContent = '';
+  }
   for (const section of document.querySelectorAll('[data-view]')) {
     section.hidden = section.dataset.view !== view;
   }
@@ -230,7 +274,7 @@ function renderSaved() {
   if (garden) {
     const result = evaluateGarden(garden, state.profile, selectedDay, dateKey());
     current.append(node('h3', 'card-title', garden.name), node('p', '', dayNames[selectedDay] + ' · ' + result.reason));
-    current.append(node('p', 'meta', 'Guardada en tu lista. Confirma el cupo con la sede.'));
+    current.append(node('p', 'meta', gardenReplyLabel(state, garden.id)));
   } else {
     current.append(node('h3', 'card-title', 'Encuentra tu guardería'), node('p', '', 'Compara las opciones según tu trayecto y la hora a la que entras a trabajar.'));
   }
@@ -242,6 +286,32 @@ function fact(label, value) {
   const line = node('div', 'garden-fact');
   line.append(node('dt', '', label), node('dd', '', value));
   return line;
+}
+
+function replyControl(garden) {
+  const group = node('div', 'garden-reply');
+  const label = node('label', '', 'Respuesta de la sede para ' + state.profile.childName);
+  const select = node('select');
+  select.id = 'reply-' + garden.id;
+  label.htmlFor = select.id;
+  for (const [value, text] of Object.entries(GARDEN_REPLIES)) select.add(new Option(text, value));
+  select.value = state.gardenReplies[garden.id]?.status || 'pending';
+  const note = node('p', 'meta');
+  const describe = () => {
+    note.textContent = storageUnavailable
+      ? 'El navegador solo pudo conservar este cambio durante la sesión.'
+      : state.gardenReplies[garden.id] ? gardenReplyLabel(state, garden.id) : 'Anota aquí lo que te comunique la guardería.';
+  };
+  describe();
+  note.setAttribute('role', 'status');
+  select.addEventListener('change', () => {
+    state = recordGardenReply(state, garden.id, select.value);
+    persist();
+    describe();
+    renderSaved();
+  });
+  group.append(label, select, note);
+  return group;
 }
 
 function rankGardens() {
@@ -286,13 +356,14 @@ function renderGardens() {
     if (result.travelToGarden != null && result.travelToWork != null) {
       facts.append(fact('Recorrido estimado', result.travelToGarden + ' min desde casa + ' + result.travelToWork + ' min al empleo'));
     }
-    card.append(facts);
+    card.append(facts, replyControl(garden));
     const controls = node('div', 'garden-actions');
     const toggle = button(saved ? 'Quitar de guardadas' : 'Guardar esta opción', saved ? 'quiet-button' : 'secondary-button', () => {
       state = { ...state, savedGardenId: saved ? null : garden.id };
       persist();
       renderAll();
-      $('#gardens-status').textContent = saved ? 'Opción retirada de tus guardadas.' : garden.name + ' quedó guardada. El cupo debe confirmarse.';
+      $('#gardens-status').textContent = storageUnavailable ? 'El cambio solo se conserva durante esta sesión.'
+        : saved ? 'Opción retirada de tus guardadas.' : garden.name + ' quedó guardada.';
     });
     toggle.setAttribute('aria-pressed', String(saved));
     controls.append(toggle);
@@ -384,6 +455,9 @@ function respondInContext(text) {
     source = ['Servicio nacional de emergencias', 'https://www.gob.mx/911/'];
     action = () => { location.href = 'tel:911'; };
     label = 'Llamar al 911';
+  } else if (isJobSearchIntent(text)) {
+    message = 'En ENCAJE puedes buscar vacantes por puesto, ciudad, modalidad y jornada.';
+    source = ['Buscar empleo con ENCAJE', '/extras/empleo.html'];
   } else if (growth) {
     message=growth.message;source=growth.source;
     if (growth.action) {label=growth.action.title;action=()=>growthNavigate(growth.action.id);}
@@ -428,39 +502,48 @@ function respondInContext(text) {
   return true;
 }
 
-async function ask(text) {
-  cancelDictation();
-  text = text.trim();
-  if (!text) return;
-  if (respondInContext(text)) return;
-  const simpleReply = /^(?:(?:por|de)\s+la\s+)?(mañana|tarde|noche|am|pm|a\.?\s*m\.?|p\.?\s*m\.?)\s*[.!]?$/i.exec(text);
-  if (clarification && simpleReply) {
-    const period = (/^(mañana|tarde|noche)$/i.test(simpleReply[1]) ? 'de la ' : '') + simpleReply[1];
-    const timeMention = /\b(?:a\s+las?\s+|desde\s+las?\s+|entro\s+)(?:\d{1,2}(?::\d{2})?|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?:\s+y\s+(?:media|cuarto))?\b/gi;
-    const mentions = [...clarification.matchAll(timeMention)];
-    if (mentions.length === 1) text = clarification.replace(timeMention, (match) => match + ' ' + period);
-    else {
-      $('#ask-status').textContent = 'Escribe el día y la hora completos, por ejemplo: «el martes entro a las ocho de la mañana».';
-      $('#ask').select();
-      return;
-    }
-  }
-  clarification = '';
-  const counter = ++requestNumber;
-  resetProposal();
-  $('#ask-status').textContent = 'Revisando tu pregunta…';
+async function interpretSchedule(text, { isScheduleAnswer, readSchedule }) {
   try {
     const response = await fetch('/api/interpret', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, schedule: state.profile.schedule }),
-      signal: AbortSignal.timeout(35000),
+      signal: AbortSignal.timeout(18000),
     });
-    if (!response.ok) throw new Error('unavailable');
-    const data = await response.json();
+    if (response.ok) {
+      const data = await response.json();
+      if (isScheduleAnswer(data)) return data;
+    }
+  } catch { /* Sin servidor, usa las reglas que se guardan con la app. */ }
+  return { ...readSchedule(text), mode: 'rules' };
+}
+
+async function ask(text) {
+  cancelDictation();
+  text = text.trim();
+  if (!text) return;
+  const counter = ++requestNumber;
+  resetProposal();
+  if (respondInContext(text)) {
+    clarification = '';
+    return;
+  }
+  $('#ask-status').textContent = 'Revisando tu pregunta…';
+  try {
+    const interpreter = await import('./si/schedule.mjs');
+    if (counter !== requestNumber) return;
+    const reply = interpreter.completeSchedulePeriod(clarification, text);
+    if (reply?.question) {
+      $('#ask-status').textContent = reply.question;
+      $('#ask').select();
+      return;
+    }
+    if (reply?.text) text = reply.text;
+    clarification = '';
+    const data = await interpretSchedule(text, interpreter);
     if (counter !== requestNumber) return;
     if (data.question) {
-      clarification = text;
+      clarification = { text, question: data.question };
       $('#ask-status').textContent = data.question;
       $('#ask').focus();
       $('#ask').select();
@@ -541,6 +624,11 @@ $('#growth-projects').addEventListener('submit',event=>{
   form.querySelector('[role=status]').textContent=storageUnavailable ? 'Cambio disponible en esta sesión.' : value ? 'Acuerdo guardado.' : 'Acuerdo eliminado.';
 });
 $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('#ask').value); });
+$('#ask').addEventListener('input', () => {
+  requestNumber++;
+  resetProposal();
+  $('#ask-status').textContent = '';
+});
 $('#day-select').addEventListener('change', (e) => {
   selectedDay = e.target.value;
   state.conversation = gardenOrder; persist();
@@ -584,7 +672,7 @@ $('#reset-demo').addEventListener('click', async () => {
   familyToolsFor = null;
   pendingMoment = '';
   selectedDay = 'lun';
-  try { for (const key of [FAMILY_KEY, LEGACY_KEY]) local.removeItem(key); } catch { /* El estado en memoria ya fue reiniciado. */ }
+  persist(true);
   resetProposal();
   $('#ask').value = '';
   $('#ask-status').textContent = 'Demo reiniciada.';

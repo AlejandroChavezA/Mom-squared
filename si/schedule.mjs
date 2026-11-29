@@ -4,6 +4,7 @@ const words = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete',
 const digits = '(?:[0-9]{1,2}|' + words.join('|') + '|uno)';
 const period = '(?:(?:de|por) la (?:manana|tarde|noche|madrugada)|am|pm)';
 const timeExpression = new RegExp('(?:\\b(?:a las?|las?|es|desde las?)\\s+|(?=\\b\\d{1,2}:))(' + digits + ')(?::(\\d{2})|\\s+y\\s+(media|cuarto))?\\s*(' + period + ')?\\b', 'g');
+const periodQuestion = '¿Esa hora de entrada es de la mañana o de la tarde/noche?';
 const ownWork = /\b(entro|entraria|regreso a trabajar|vuelvo a trabajar|empiezo (?:a trabajar|mi (?:jornada|turno))|comienzo (?:a trabajar|mi (?:jornada|turno))|trabajo (?:a|desde|de)|mi (?:jornada|trabajo|turno|horario de (?:trabajo|entrada)|hora de entrada))\b/;
 const uncertain = /\b(no|quiza|quizas|tal vez|a veces|depende|puede que|podria|entraria|supongamos|imagina|ejemplo|en vez de|ya no|antes entraba|esta semana|proximo|proxima|este (?:lunes|martes|miercoles|jueves|viernes)|si (?:entro|entrara|trabajo)|sabado|domingo)\b/;
 const otherContext = /\b(guarderia|escuela|kinder|colegio|bebe|mi (?:hija|hijo|pareja|esposo|esposa|mama)|salgo|termino|recogo|recojo|salida|dejo a)\b/;
@@ -11,6 +12,14 @@ const noChange = () => ({changes: {}, explanation: 'No identifiqué un cambio ex
 const clarify = (question = '¿Qué días y a qué hora entras habitualmente a trabajar?') => ({
   changes: {}, explanation: 'Necesito aclarar tu horario antes de proponer cambios.', question
 });
+
+export function isScheduleAnswer(answer) {
+  return !!answer && ['rules', 'model'].includes(answer.mode) &&
+    (answer.question === undefined || typeof answer.question === 'string') &&
+    !!answer.changes && typeof answer.changes === 'object' && !Array.isArray(answer.changes) &&
+    Object.entries(answer.changes).every(([key, value]) => week.includes(key) &&
+      typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value));
+}
 
 function clean(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -26,6 +35,22 @@ function clock(match) {
   const pm = meridiem && /tarde|noche|pm/.test(meridiem);
   const value = meridiem ? (hh % 12) + (pm ? 12 : 0) : hh;
   return String(value).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+
+export function completeSchedulePeriod(previous, reply) {
+  if (previous?.question !== periodQuestion || typeof previous.text !== 'string') return null;
+  const periodReply = /^(?:(?:por|de) la )?(manana|madrugada|tarde|noche|am|pm)[.!]?$/.exec(clean(reply));
+  if (!periodReply) return null;
+  const times = [...clean(previous.text).matchAll(timeExpression)];
+  const originalTimes = [...previous.text.matchAll(new RegExp(timeExpression.source, 'gi'))];
+  if (times.length !== 1 || !clock(times[0])?.ambiguous || originalTimes.length !== 1) {
+    return {question: 'Escribe el día y la hora completos, por ejemplo «el martes entro a las ocho de la mañana».'};
+  }
+  const match = originalTimes[0];
+  const end = match.index + match[0].trimEnd().length;
+  const word = periodReply[1];
+  const periodText = word === 'am' || word === 'pm' ? word : 'de la ' + (word === 'manana' ? 'mañana' : word);
+  return {text: previous.text.slice(0, end) + ' ' + periodText + previous.text.slice(end)};
 }
 function weekdays(clause) {
   const range = /\b(lunes|martes|miercoles|jueves|viernes) (?:a|al|hasta(?: el)?) (lunes|martes|miercoles|jueves|viernes)\b/.exec(clause);
@@ -76,7 +101,7 @@ export function readSchedule(text, evidence = '') {
     if (/\b(?:o|menos|treinta|veinte|quince|diez minutos)\b/.test(clause)) return clarify();
     const time = clock(times[0]);
     if (!time) return clarify();
-    if (time.ambiguous) return clarify('¿Esa hora de entrada es de la mañana o de la tarde/noche?');
+    if (time.ambiguous) return clarify(periodQuestion);
     if (!daySet.length) {
       if (defaultTime && defaultTime !== time) return clarify();
       defaultTime = time;
