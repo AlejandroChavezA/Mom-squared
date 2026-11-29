@@ -1,5 +1,5 @@
 import {STAGES,FAMILY_PRIORITIES} from '../growth.js';
-import { createInitialState } from '../planner.js';
+import { createInitialState, readGardenReplies } from '../planner.js';
 import { DAYS, GARDENS, ZONES } from '../demo-data.js';
 
 export const FAMILY_KEY = 'mom2-family-v2';
@@ -8,6 +8,7 @@ const validId = id => typeof id === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(id);
 const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 function readMember(raw, id) {
+  if (raw?.growth != null && !record(raw.growth)) throw new Error('Actividades ilegibles');
   const defaults = createInitialState();
   const data = raw?.profile || {};
   const profile = { ...defaults.profile, stageOverride:STAGES.some(stage=>stage.id===data.stageOverride) ? data.stageOverride : '' };
@@ -23,6 +24,7 @@ function readMember(raw, id) {
     tasks: Object.fromEntries(Object.entries(raw?.tasks || {}).filter(([key, value]) =>
       ['imss-alta','imss-solicitud'].includes(key) && ['done','snoozed'].includes(value))),
     savedGardenId: GARDENS.some(g => g.id === raw?.savedGardenId) ? raw.savedGardenId : null,
+    gardenReplies: readGardenReplies(raw?.gardenReplies),
     conversation: ['home','work','route','paperwork','school'].includes(raw?.conversation) ? raw.conversation : null,
     openQuestion: typeof raw?.openQuestion === 'string' ? raw.openQuestion.slice(0,1200) : '',
     lastDay: DAYS.some(day => day.key === raw?.lastDay) ? raw.lastDay : 'lun',
@@ -32,28 +34,37 @@ function readMember(raw, id) {
   };
 }
 
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export function readFamilyRecord(data) {
+  if (data?.version !== 2 || !Array.isArray(data.members) || !data.members.length) {
+    throw new Error('Formato de familia desconocido');
+  }
+  const ids = new Set();
+  const members = data.members.map(item => {
+    if (!record(item?.profile) || !validId(item.id) || ids.has(item.id)) throw new Error('Perfil ilegible');
+    ids.add(item.id);
+    return readMember(item, item.id);
+  });
+  return { version: 2, active: ids.has(data.active) ? data.active : members[0].id, members };
+}
+
 export function loadFamily(storage) {
-  let members = [];
-  let active;
-  try {
-    const raw = JSON.parse(storage.getItem(FAMILY_KEY));
-    if (raw?.version === 2 && Array.isArray(raw.members)) {
-      const ids = new Set();
-      for (const item of raw.members) {
-        if (!validId(item?.id) || ids.has(item.id)) continue;
-        ids.add(item.id);
-        members.push(readMember(item, item.id));
-      }
-      active = raw.active;
+  const raw = storage.getItem(FAMILY_KEY);
+  if (raw != null) return readFamilyRecord(JSON.parse(raw));
+  const previous = storage.getItem(LEGACY_KEY);
+  let legacy = null;
+  if (previous != null) {
+    legacy = JSON.parse(previous);
+    if (!record(legacy?.profile) || (legacy.schemaVersion != null && legacy.schemaVersion !== 1)) {
+      throw new Error('Perfil anterior ilegible');
     }
-    if (!members.length) members = [readMember(JSON.parse(storage.getItem(LEGACY_KEY)), 'first')];
-  } catch { /* El perfil de ejemplo permite iniciar si el navegador niega almacenamiento. */ }
-  if (!members.length) members = [readMember(null, 'first')];
-  return { version: 2, active: members.some(m => m.id === active) ? active : members[0].id, members };
+  }
+  return { version: 2, active: 'first', members: [readMember(legacy, 'first')] };
 }
 
 export function newMember(id, name, birthDate, householdProfile) {
-  const member = readMember({ profile: { ...householdProfile, childName: name, birthDate, stageOverride:'', usesIMSS: true } }, id);
+  const member = readMember({ profile: { ...householdProfile, childName: name, birthDate, stageOverride:'' } }, id);
   return member;
 }
 

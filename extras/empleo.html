@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f4ef">
+    <meta name="referrer" content="no-referrer">
+    <title>ENCAJE · Volver al trabajo | Mom²</title>
+    <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/extras/empleo.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#buscador">Ir al buscador</a>
+    <div class="jobs-shell">
+      <header class="jobs-nav">
+        <div class="jobs-brand">
+          <img src="/brand-mark.svg" width="43" height="38" alt="Mom²">
+          <span>ENCAJE</span>
+        </div>
+        <a href="/#familia"><span aria-hidden="true">←</span> Volver a Mom²</a>
+      </header>
+      <main>
+        <div class="jobs-intro">
+          <div class="jobs-intro-copy">
+            <h1>Volver al trabajo</h1>
+            <p>¿Retomas tu carrera después de la maternidad? Explora vacantes en México según el puesto, la jornada y el lugar que te convienen.</p>
+          </div>
+          <img class="jobs-photo" src="/hero.jpg" alt="" width="420" height="315">
+        </div>
+        <form class="jobs-search form-card" id="buscador" role="search" aria-labelledby="search-title">
+          <h2 id="search-title">Buscar vacantes</h2>
+          <div class="jobs-fields">
+            <label>Puesto o palabra clave
+              <input name="query" type="search" placeholder="Ej. Atención a clientes" maxlength="160">
+            </label>
+            <label>Ciudad o estado
+              <input name="location" type="search" placeholder="Todo México" maxlength="120">
+            </label>
+            <div class="jobs-field">
+              <label for="job-mode">Modalidad</label>
+              <select name="mode" id="job-mode">
+                <option value="">Todas</option>
+                <option value="remote">Remoto</option>
+                <option value="hybrid">Híbrido</option>
+                <option value="onsite">Presencial</option>
+              </select>
+            </div>
+            <div class="jobs-field">
+              <label for="job-schedule">Jornada</label>
+              <select name="schedule" id="job-schedule">
+                <option value="">Todas</option>
+                <option value="part">Medio tiempo</option>
+                <option value="full">Tiempo completo</option>
+              </select>
+            </div>
+          </div>
+          <div class="jobs-buttons">
+            <button class="primary-button" type="submit">Buscar vacantes</button>
+            <button class="quiet-button" type="reset">Limpiar filtros</button>
+          </div>
+        </form>
+        <section class="jobs-program" aria-labelledby="program-title">
+          <div>
+            <h2 id="program-title">Programa de regreso con Luzz</h2>
+            <p>Registra tu perfil para que Luzz te considere en proyectos con mentoría para mamás que retoman su carrera.</p>
+          </div>
+          <a href="https://luzz.mx/vacantes-para-mamas/" target="_blank" rel="noopener noreferrer">Conocer Luzz <span aria-hidden="true">↗</span></a>
+        </section>
+        <noscript><p class="no-script">Activa JavaScript para buscar o visita el <a href="https://www.empleo.gob.mx/">Portal del Empleo</a>.</p></noscript>
+        <div class="jobs-columns">
+          <section aria-labelledby="results-title" class="jobs-results">
+            <h2 id="results-title" tabindex="-1">Vacantes</h2>
+            <p id="search-status" class="jobs-status" role="status">Consultando vacantes…</p>
+            <div id="job-list"></div>
+            <div class="jobs-list-actions">
+              <button id="retry" type="button" class="secondary-button" hidden>Volver a consultar</button>
+              <button id="more" type="button" class="secondary-button" hidden>Ver más vacantes</button>
+            </div>
+          </section>
+          <aside class="jobs-side">
+            <section class="jobs-portals" aria-labelledby="portals-title">
+              <h2 id="portals-title">Buscar en otros portales</h2>
+              <div id="portal-links"></div>
+            </section>
+            <a href="/extras/encaje.html" class="jobs-example">
+              <strong>Probar el comparador <span aria-hidden="true">→</span></strong>
+              <span>Compara horario, sueldo y traslado con tres vacantes de ejemplo.</span>
+            </a>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <dialog id="job-fit" aria-labelledby="fit-title" aria-describedby="fit-job">
+      <div class="fit-head">
+        <div>
+          <h2 id="fit-title">Evaluar guardería y sueldo</h2>
+          <p id="fit-job"></p>
+        </div>
+        <button id="close-fit" type="button" class="secondary-button" autofocus>Cerrar</button>
+      </div>
+      <div class="fit-body">
+        <p class="fit-guide">Usa los datos del anuncio y de la guardería que estás considerando. Puedes evaluar el horario y el sueldo por separado.</p>
+        <form id="fit-form" autocomplete="off" novalidate>
+          <details class="fit-section" open>
+            <summary>Guarderías cerca del trabajo</summary>
+            <div class="fit-directory">
+              <label for="fit-daycares">Guarderías IMSS en esta zona</label>
+              <select id="fit-daycares" disabled><option value="">Escribir otra guardería</option></select>
+              <p id="fit-directory-status" role="status"></p>
+              <a href="https://www.imss.gob.mx/servicios/guarderias" target="_blank" rel="noopener noreferrer">Consultar el directorio del IMSS ↗</a>
+            </div>
+            <div class="fit-fields">
+              <label>Dirección de la sede de trabajo
+                <input type="text" name="workplace" maxlength="240" placeholder="Calle, número y ciudad">
+              </label>
+              <label>Nombre y dirección de la guardería
+                <input type="text" name="daycare" maxlength="240" placeholder="Guardería, calle y ciudad">
+              </label>
+            </div>
+            <p id="fit-map-note" class="fit-note"></p>
+            <p id="fit-recheck" class="fit-note" role="status"></p>
+            <div class="fit-maps">
+              <a id="nearby-care" target="_blank" rel="noopener noreferrer">Buscar guarderías en el mapa ↗</a>
+              <a id="care-route" target="_blank" rel="noopener noreferrer" hidden>Ver trayecto en el mapa ↗</a>
+            </div>
+          </details>
+          <details class="fit-section" open>
+            <summary>Horario y traslado</summary>
+            <p class="fit-note">Compara un turno a la vez. Confirma que la guardería atienda los días que trabajarías, incluidos los fines de semana.</p>
+            <div class="fit-fields">
+              <label>Entrada al trabajo<input name="jobStart" type="time"></label>
+              <label>Salida del trabajo<input name="jobEnd" type="time"></label>
+              <label>Apertura de la guardería<input name="careOpen" type="time"></label>
+              <label>Cierre de la guardería<input name="careClose" type="time"></label>
+              <label class="fit-wide">Trayecto entre guardería y trabajo por sentido (min)<input name="commuteMinutes" type="number" min="0" step="1" inputmode="numeric"></label>
+              <label>Tiempo para dejarle (min)<input name="dropoffMinutes" type="number" min="0" step="1" inputmode="numeric"></label>
+              <label>Tiempo para recogerle (min)<input name="pickupMinutes" type="number" min="0" step="1" inputmode="numeric"></label>
+            </div>
+          </details>
+          <details class="fit-section" open>
+            <summary>Sueldo y gastos mensuales</summary>
+            <p class="fit-note">Escribe los importes mensuales en pesos mexicanos. Si un gasto es cero, escribe 0.</p>
+            <div class="fit-fields">
+              <label>Sueldo neto<input name="netPay" type="number" min="0" step="0.01" inputmode="decimal"></label>
+              <label>Costo de guardería<input name="careCost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+              <label>Gasto de transporte<input name="transportCost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+              <label>¿Cuánto necesitas que te quede?<input name="target" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            </div>
+          </details>
+          <section class="fit-outcomes" aria-labelledby="fit-outcomes-title">
+            <h3 id="fit-outcomes-title">Tu evaluación</h3>
+            <div><strong>Horario</strong><p id="fit-time" role="status"></p></div>
+            <div><strong>Ingreso disponible</strong><p id="fit-money" role="status"></p></div>
+          </section>
+          <button type="submit" class="primary-button">Volver a las vacantes</button>
+        </form>
+      </div>
+    </dialog>
+    <script type="module" src="/extras/empleo.js"></script>
+  </body>
+</html>

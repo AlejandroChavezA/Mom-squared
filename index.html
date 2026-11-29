@@ -31,6 +31,11 @@
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1Z"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 5h8a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-13A1.5 1.5 0 0 1 6.5 5h3Z"/><rect x="9" y="3" width="6" height="4" rx="1.4"/><path d="M9 11.5h6m-6 4h4"/></symbol>
   </svg>
+  <main id="family-read-error" class="form-card" aria-labelledby="family-read-heading" hidden>
+    <h1 id="family-read-heading">No se pudo abrir tu familia</h1>
+    <p>Vuelve a intentar la lectura de los perfiles guardados en este navegador.</p>
+    <button type="button" id="retry-family-read" class="primary-button">Reintentar lectura</button>
+  </main>
   <a href="#main" class="skip-link">Ir al contenido</a>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Menú principal">
@@ -49,6 +54,10 @@
         <button class="brand mobile-brand" type="button" data-nav="hoy" aria-label="Mom², ir a Hoy"><img class="brand-mark" src="./brand-mark.svg" width="48" height="33" alt=""></button>
         <span class="demo-label"><span aria-hidden="true"></span>Datos de ejemplo</span>
       </header>
+      <aside id="family-write-error" class="form-card" aria-label="Cambios pendientes de guardar" hidden>
+        <p role="status">Tus últimos cambios siguen en esta pestaña. Vuelve a guardarlos antes de cerrar Mom².</p>
+        <button type="button" id="retry-family-write" class="secondary-button">Reintentar guardado</button>
+      </aside>
 
       <section data-view="hoy" class="view today-view" aria-labelledby="hero-title">
         <aside id="welcome-inline" class="welcome-inline" aria-labelledby="welcome-heading" hidden>
@@ -79,6 +88,7 @@
             <button type="button" data-query="Los martes entro al trabajo a las 8 de la mañana.">Cambiar mi martes <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></button>
           </div>
             <div id="stage-suggestions"></div>
+            <a href="/extras/empleo.html">Buscar empleo <svg aria-hidden="true" class="chip-arrow icon"><use href="#i-arrow"/></svg></a>
           </div>
           <p id="ask-status" class="live-status" role="status" aria-live="polite"></p>
           <div id="interpretation" class="interpretation" aria-live="polite"></div>

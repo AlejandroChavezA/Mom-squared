@@ -10,13 +10,15 @@ import {handleSchoolOCR} from './school/ocr.mjs';
 import {handleSchoolInterpret} from './school/interpret.mjs';
 import {sameOrigin} from './school/native.mjs';
 import {handleHelp} from './extras/help-server.mjs';
+import {fetchJobs} from './extras/jobs-source.mjs';
 import {handleTranscription} from './family/transcribe.mjs';
 import {createPushService} from './family/push-server.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const backgroundPush = createPushService();
 const publicFiles = [
-  'index.html', 'styles.css', 'hero.jpg', 'app.js', 'planner.js', 'demo-data.js',
+  'index.html', 'styles.css', 'hero.jpg', 'app.js', 'planner.js', 'demo-data.js', 'si/schedule.mjs',
+  'landing/index.html', 'landing/landing.css', 'landing/landing.js',
   'manifest.webmanifest','brand/app-192.png','brand/app-512.png',
   'brand-mark.svg', 'brand/welcome.js', 'fonts/fonts.css',
   'fonts/plus-jakarta-sans.woff2', 'fonts/inter.woff2',
@@ -24,12 +26,16 @@ const publicFiles = [
   'school/ui.js', 'school/notices.js', 'school/school.css', 'extras/family.js',
   'extras/model.js', 'extras/extra.css', 'extras/ayuda.html', 'extras/ayuda.js',
   'extras/encaje.html', 'extras/encaje.js', 'extras/encaje-model.js',
+  'extras/empleo.html', 'extras/empleo.js', 'extras/empleo.css', 'extras/jobs-search.js',
+  'extras/job-fit.js', 'extras/job-fit-ui.js',
+  'extras/daycare-directory.js', 'extras/daycares-imss.json',
 ];
 const staticFiles = new Map(publicFiles.map(file => ['/' + file, file]));
 staticFiles.set('/', 'index.html');
+staticFiles.set('/landing/', 'landing/index.html');
 staticFiles.set('/sw.js', 'family/sw.js');
-const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg',
-  png: 'image/png', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const mime = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', jpg: 'image/jpeg',
+  png: 'image/png', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const weekdays = new Set(['lun','mar','mie','jue','vie']);
 const rulesStatus = reason => ({mode: 'rules', reason});
 let binary;
@@ -78,6 +84,20 @@ for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.e
 function json(res, code, body) {
   res.writeHead(code, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
   res.end(JSON.stringify(body));
+}
+
+// Share the public catalog across visitors; their search criteria stay on the device.
+let catalog, catalogExpiry = 0, catalogRequest;
+async function jobCatalog() {
+  if (catalog && Date.now() < catalogExpiry) return catalog;
+  if (!catalogRequest) {
+    catalogRequest = fetchJobs().then(result => {
+      catalog = result;
+      catalogExpiry = Date.now() + (result.partial ? 30_000 : 300_000);
+      return result;
+    }).finally(() => { catalogRequest = undefined; });
+  }
+  return catalogRequest;
 }
 
 async function getPayload(req) {
@@ -139,15 +159,27 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors " + parents + "; base-uri 'none'; form-action 'self'");
   try {
     const route = (req.url || '').split('?')[0];
+    if (route === '/landing') {
+      res.writeHead(308, {Location: '/landing/' + req.url.slice(route.length)});
+      return res.end();
+    }
     const fromExpoWeb = req.headers.origin && [expoParent, process.env.MOM2_WEB_ORIGIN].includes(req.headers.origin);
-    if (route === '/api/interpret' && fromExpoWeb) {
+    if ((route === '/api/interpret' || route === '/api/empleos') && fromExpoWeb) {
       res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
       res.setHeader('Vary','Origin');
       if(req.method==='OPTIONS') {
-        res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'content-type'});return res.end();
+        res.writeHead(204,{'Access-Control-Allow-Methods':route === '/api/empleos' ? 'GET' : 'POST','Access-Control-Allow-Headers':'content-type'});return res.end();
       }
     }
     if (route === '/api/health' && req.method === 'GET') return json(res,200,{app:'mom-squared', bridge:1});
+    if (route === '/api/empleos') {
+      if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET');
+        return json(res, 405, {error: 'Se requiere GET.'});
+      }
+      try { return json(res, 200, await jobCatalog()); }
+      catch { return json(res, 503, {error: 'Las bolsas de empleo no respondieron. Intenta de nuevo en un momento.'}); }
+    }
     if (route === '/api/school/ocr') return await handleSchoolOCR(req, res);
     if (route === '/api/school/interpret') return await handleSchoolInterpret(req, res);
     if (route === '/api/voice/status' || route === '/api/voice/transcribe') return await handleTranscription(req, res, route);

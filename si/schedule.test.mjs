@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readSchedule} from './schedule.mjs';
+import {completeSchedulePeriod, isScheduleAnswer, readSchedule} from './schedule.mjs';
+
+test('validates the response before using remote schedule changes or clarification text', () => {
+  const answer = {mode: 'rules', changes: {mar: '08:00'}};
+  assert.equal(isScheduleAnswer(answer), true);
+  assert.equal(isScheduleAnswer({mode: 'model', changes: {}, question: '¿Qué día?'}), true);
+  for (const invalid of [null, [], {}, {...answer, changes: []}, {...answer, question: {}},
+      {...answer, changes: {mar: '25:00'}}, {...answer, changes: {sab: '09:00'}}]) {
+    assert.equal(isScheduleAnswer(invalid), false);
+  }
+});
 
 test('updates a single weekday or an explicitly grouped set', () => {
   assert.deepEqual(readSchedule('Los martes, entro a las ocho de la mañana').changes, {mar: '08:00'});
@@ -19,6 +29,19 @@ test('clarifies ambiguous, hypothetical and one-time changes', () => {
     assert.deepEqual(answer.changes, {});
     assert.ok(answer.question);
   }
+});
+
+test('resolves a short period reply only for one ambiguous work time', () => {
+  const context = (text) => ({text, question: readSchedule(text).question});
+  const single = context('Los miércoles entro A LAS NUEVE Y MEDIA en el trabajo.');
+  const morning = completeSchedulePeriod(single, 'Por la mañana');
+  assert.deepEqual(readSchedule(morning.text).changes, {mie: '09:30'});
+  assert.deepEqual(readSchedule(completeSchedulePeriod(single, 'p. m.').text).changes, {mie: '21:30'});
+  assert.equal(completeSchedulePeriod(single, 'Los viernes a las seis'), null);
+  assert.equal(completeSchedulePeriod(null, 'de la tarde'), null);
+  assert.equal(completeSchedulePeriod(context('Si entro a las ocho el lunes'), 'por la tarde'), null);
+  const multiple = context('Los martes entro a las siete y los jueves entro a las nueve.');
+  assert.match(completeSchedulePeriod(multiple, 'de la mañana').question, /día y la hora completos/);
 });
 
 test('preserves a daycare question and other people’s schedules without edits', () => {

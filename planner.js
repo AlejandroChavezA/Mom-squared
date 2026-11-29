@@ -1,4 +1,5 @@
-import { DAYS, DEMO_DATE } from './demo-data.js';
+import { DAYS, DEMO_DATE, GARDENS } from './demo-data.js';
+import { dateKey, validDate } from './growth.js';
 
 export function createInitialState() {
   return {
@@ -12,6 +13,7 @@ export function createInitialState() {
       schedule: Object.fromEntries(DAYS.map(({ key }) => [key, '07:00'])),
     },
     savedGardenId: null,
+    gardenReplies: {},
     tasks: {},
   };
 }
@@ -42,6 +44,41 @@ export function capacityLabel(garden) {
   if (capacity?.status !== 'published' || !Number.isInteger(capacity.count)) return 'Cupo por confirmar';
   const count = capacity.count;
   return count === 1 ? '1 lugar publicado · ejemplo' : `${count} lugares publicados · ejemplo`;
+}
+
+export const GARDEN_REPLIES = {
+  pending: 'Sin respuesta registrada',
+  waitlisted: 'En lista de espera',
+  confirmed: 'Plaza confirmada',
+};
+
+export function readGardenReplies(raw) {
+  const replies = {};
+  for (const { id } of GARDENS) {
+    const reply = raw?.[id];
+    if (reply && ['waitlisted', 'confirmed'].includes(reply.status) && validDate(reply.recordedOn)) {
+      replies[id] = { status: reply.status, recordedOn: reply.recordedOn };
+    }
+  }
+  return replies;
+}
+
+export function recordGardenReply(member, gardenId, status, recordedOn = dateKey()) {
+  if (!GARDENS.some(g => g.id === gardenId) || !Object.hasOwn(GARDEN_REPLIES, status) || !validDate(recordedOn)) return member;
+  const replies = { ...member.gardenReplies };
+  if ((replies[gardenId]?.status || 'pending') === status) return member;
+  if (status === 'pending') delete replies[gardenId];
+  else replies[gardenId] = { status, recordedOn };
+  return { ...member, gardenReplies: replies };
+}
+
+export function gardenReplyLabel(member, gardenId) {
+  const reply = member.gardenReplies?.[gardenId];
+  if (!reply) return GARDEN_REPLIES.pending;
+  const day = new Date(reply.recordedOn + 'T12:00:00Z').toLocaleDateString('es-MX', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
+  return GARDEN_REPLIES[reply.status] + ' · Anotado por la familia el ' + day;
 }
 
 export function evaluateGarden(garden, profile, day, referenceDate = DEMO_DATE) {

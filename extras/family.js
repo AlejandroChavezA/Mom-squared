@@ -71,7 +71,7 @@ export function mountExtras(container,context) {
       <details class="form-card extra-detail" data-help><summary>¿Cómo te echo la mano?</summary><div class="extra-inside"><p>Comparte un encargo con quien elijas. Cualquier persona que tenga ese enlace puede leerlo y aceptarlo una vez. Caduca en siete días.</p>
       <form data-help-form><div class="field-grid"><label>Encargo para compartir<input name="task" maxlength="160" required placeholder="Llevar una muda limpia el viernes"></label></div>
       <button class="primary-button">Crear enlace privado</button></form><p role="status" data-help-status></p><div data-links></div></div></details>
-      <a class="extra-lab" href="/extras/encaje.html">Explorar ENCAJE · Empleo compatible con mi día <span aria-hidden="true">↗</span></a>
+      <a class="extra-lab" href="/extras/empleo.html">ENCAJE · Buscar empleo después de la maternidad <span aria-hidden="true">↗</span></a>
     </div>`;
   const q = selector=>container.querySelector(selector);
   // A newly created profile may contain only the field last changed in Expo.

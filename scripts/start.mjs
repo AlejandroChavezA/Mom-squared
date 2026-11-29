@@ -25,7 +25,7 @@ async function health() {
   }
 }
 if (!process.env.EXPO_PUBLIC_API_URL && !(await health())) {
-  const server = spawn(process.execPath, ['server.mjs'], {
+  const server = spawn(process.execPath, ['--watch', 'server.mjs'], {
     stdio: 'inherit',
     env: {
       ...process.env,
