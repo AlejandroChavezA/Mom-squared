@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { registerRootComponent } from 'expo';
 import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
+import { resourceCache } from '@clerk/expo/resource-cache';
 import { ConvexReactClient, useConvexAuth, useConvexConnectionState } from 'convex/react';
 import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import App from './App';
@@ -41,7 +43,8 @@ function ClerkApp() {
 
 function Root() {
   if (!publishableKey) return <App />;
-  return <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+  return <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}
+    __experimental_resourceCache={Platform.OS === 'web' ? undefined : resourceCache}>
     <ClerkApp />
   </ClerkProvider>;
 }

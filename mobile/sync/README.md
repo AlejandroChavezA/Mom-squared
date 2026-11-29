@@ -6,7 +6,7 @@ El cliente de Expo guarda los cambios en el dispositivo y los reintenta al recup
 
 Cada sesión de Clerk abre su propio cliente de Convex. Expo recuerda el `familyId` confirmado por `families:connect` para esa cuenta, de modo que puede abrir sus perfiles guardados cuando pierde la red. Al cambiar de cuenta o salir, desmonta la vista y el cliente anterior. Si Convex rechaza la sesión, Expo muestra el acceso a la cuenta y deja de usar esa asociación local.
 
-La conexión que recibe `App` incluye `familyId`, el adaptador `remote`, `sessionKey` y la acción `signOut`. `sessionKey` es el identificador de la sesión de Clerk. Los tokens se manejan entre los proveedores de Clerk y Convex.
+La conexión que recibe `App` incluye `familyId`, el adaptador `remote`, `sessionKey` y la acción `signOut`. `sessionKey` es el identificador de la sesión de Clerk. En iOS y Android, Clerk usa su caché de recursos con SecureStore para recuperar una sesión conocida al volver a abrir la app sin red.
 
 El adaptador de Expo traduce estas operaciones al contrato de Convex.
 
