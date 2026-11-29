@@ -115,7 +115,9 @@ export function Settings({
   onNotifications,
   notify,
   pending,
+  syncPanel,
 }) {
+  const openedProfile = useRef(member.profile);
   const [name, setName] = useState(creating ? '' : member.profile.childName);
   const [birth, setBirth] = useState(creating ? '' : member.profile.birthDate);
   const [manual, setManual] = useState(creating ? '' : member.profile.stageOverride || '');
@@ -176,7 +178,7 @@ export function Settings({
       });
       return;
     }
-    onSave({
+    const draft = {
       childName: name.trim(),
       birthDate: birth.trim(),
       stageOverride: manual || null,
@@ -185,7 +187,32 @@ export function Settings({
       workZone,
       schedule,
       usesIMSS,
-    });
+    };
+    if (creating || !syncPanel) return onSave(draft);
+
+    const opened = openedProfile.current;
+    const current = member.profile;
+    const patch = {};
+    const editedTimes = {};
+    let conflict = false;
+    // Compare the individual weekdays so edits to different days can both be saved.
+    function capture(target, key, value, initialValue, currentValue) {
+      if ((value ?? '') === (initialValue ?? '')) return;
+      if ((currentValue ?? '') !== (initialValue ?? '') && currentValue !== value) conflict = true;
+      target[key] = value;
+    }
+    for (const [key, value] of Object.entries(draft)) {
+      if (key === 'schedule') continue;
+      if (key === 'usesIMSS') capture(patch, key, value, opened.usesIMSS !== false, current.usesIMSS !== false);
+      else capture(patch, key, value, opened[key], current[key]);
+    }
+    for (const { key } of DAYS) capture(editedTimes, key, schedule[key], opened.schedule[key], current.schedule[key]);
+    if (conflict) {
+      setError({ field: 'profile', message: 'Este perfil cambió en otro dispositivo. Vuelve a abrirlo para revisar el cambio antes de guardar.' });
+      return;
+    }
+    if (Object.keys(editedTimes).length) patch.schedule = editedTimes;
+    onSave(patch);
   };
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={layout.scroll}>
@@ -277,9 +304,11 @@ export function Settings({
           </>
         )}
       </View>
+      {error?.field === 'profile' && <Text accessibilityRole="alert" style={layout.body}>{error.message}</Text>}
       <Action primary onPress={save}>
         {creating ? 'Crear perfil' : 'Guardar cambios'}
       </Action>
+      {!creating && (syncPanel || <Text style={layout.muted}>Tu familia se guarda en este dispositivo.</Text>)}
       {!creating && (
         <View style={layout.card}>
           <Action onPress={onAdd}>Agregar otro hijo o hija</Action>

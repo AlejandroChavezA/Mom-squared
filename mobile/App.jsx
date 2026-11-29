@@ -4,6 +4,7 @@ import {
   AppState,
   BackHandler,
   Platform,
+  Pressable,
   ScrollView,
   StatusBar,
   Text,
@@ -22,6 +23,7 @@ import Family from './Family';
 import Agenda from './Agenda';
 import AgendaPreview from './AgendaPreview';
 import Memories from './Memories';
+import AccountFamily, { SignedOut } from './sync/AccountFamily';
 import Activities from './Activities';
 import Tools from './Tools';
 import Ask from './Ask';
@@ -31,8 +33,15 @@ import { requestAlerts, syncAlerts } from './alerts';
 import AuthBar from './AuthBar';
 import Employment from './jobs/Employment';
 
-export default function App({ authEnabled = false }) {
-  const [store, setStore] = useState(null),
+export default function App({ familyConnection, onSignIn, authEnabled = false } = {}) {
+  if (familyConnection === null) return <SignedOut onSignIn={onSignIn} />;
+  if (familyConnection) return <AccountFamily key={JSON.stringify([familyConnection.familyId, familyConnection.sessionKey])}
+    connection={familyConnection} FamilyApp={FamilyApp} authEnabled={authEnabled} />;
+  return <FamilyApp authEnabled={authEnabled} />;
+}
+
+function FamilyApp({ account, authEnabled }) {
+  const [deviceStore, setDeviceStore] = useState(null),
     [screen, setScreen] = useState('home'),
     [route, setRoute] = useState('familia');
   const [action, setAction] = useState(''),
@@ -49,7 +58,11 @@ export default function App({ authEnabled = false }) {
   const [fontsReady, fontError] = useMomFonts();
   const writes = useRef(Promise.resolve());
   const lastSaved = useRef(null);
+  const store = account ? account.store : deviceStore;
+  const setStore = account ? account.update : setDeviceStore;
+  const linked = Boolean(account);
   useEffect(() => {
+    if (linked) return;
     let live = true;
     (async () => {
       try {
@@ -58,7 +71,7 @@ export default function App({ authEnabled = false }) {
         const restored = restoreStore(raw, browser);
         if (live) {
           if (raw !== null) lastSaved.current = restored;
-          setStore(restored);
+          setDeviceStore(restored);
         }
       } catch {
         if (live) setReadError(true);
@@ -67,9 +80,9 @@ export default function App({ authEnabled = false }) {
     return () => {
       live = false;
     };
-  }, [readAttempt]);
+  }, [linked, readAttempt]);
   useEffect(() => {
-    if (!store || store === lastSaved.current) return;
+    if (linked || !store || store === lastSaved.current) return;
     let live = true;
     writes.current = writes.current
       .then(() => AsyncStorage.setItem(MOBILE_KEY, JSON.stringify(store)))
@@ -83,7 +96,7 @@ export default function App({ authEnabled = false }) {
     return () => {
       live = false;
     };
-  }, [store, writeAttempt]);
+  }, [store, linked, writeAttempt]);
   useEffect(() => {
     if (store) syncAlerts(store.family).catch(() => {});
   }, [store]);
@@ -120,10 +133,11 @@ export default function App({ authEnabled = false }) {
     });
     return () => sub.remove();
   }, [screen, back]);
-  const receive = useCallback(
-    (key, value) => setStore((s) => (s ? applyToolChange(s, key, value) : s)),
-    []
-  );
+  const receiveTool = account?.receiveTool;
+  const receive = useCallback((key, value, previous) => {
+    if (receiveTool) return receiveTool(key, value, previous);
+    setStore(s => s ? applyToolChange(s, key, value) : s);
+  }, [receiveTool, setStore]);
   const selectChild = (id) =>
     setStore((s) => s.family.active === id ? s : { ...s, family: { ...s.family, active: id } });
   const setMember = (id, update) =>
@@ -228,7 +242,10 @@ export default function App({ authEnabled = false }) {
       const m = newMember(randomUUID(), profile.childName, profile.birthDate, member.profile);
       m.profile = { ...m.profile, ...profile };
       setStore((s) => ({ ...s, family: { ...s.family, active: m.id, members: [...s.family.members, m] } }));
-    } else update((m) => ({ ...m, profile: { ...m.profile, ...profile } }));
+    } else update((m) => ({
+      ...m,
+      profile: { ...m.profile, ...profile, schedule: { ...m.profile.schedule, ...profile.schedule } },
+    }));
     home();
   };
   return (
@@ -242,6 +259,12 @@ export default function App({ authEnabled = false }) {
             </Text>
             <Button onPress={() => setWriteAttempt((n) => n + 1)}>Reintentar guardado</Button>
           </View>
+        )}
+        {!!account?.hint && screen !== 'profile' && (
+          <Pressable accessibilityRole="button" onPress={() => selectTab('perfil')}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: palette.blush }}>
+            <Text accessibilityLiveRegion="polite">{account.hint}</Text>
+          </Pressable>
         )}
         {authEnabled && screen === 'home' && <AuthBar />}
         <View style={{ flex: 1, minHeight: 0 }}>
@@ -281,6 +304,7 @@ export default function App({ authEnabled = false }) {
               key={member.id + screen}
               member={member}
               creating={screen === 'add'}
+              syncPanel={account?.panel}
               notify={member.notify && !member.muted}
               pending={feedback}
               onNotifications={toggleAlerts}

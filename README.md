@@ -24,7 +24,7 @@ npm ci
 npm start
 ```
 
-Abre el proyecto con Expo Go para SDK 58 en la misma red, o pulsa **i** para el simulador de iOS, **a** para Android y **w** para web. También puedes entrar directamente con `npm run ios`, `npm run android` o `npm run web`. El arranque levanta Metro en el puerto 8081 y el servidor de herramientas en el 4173. El cliente guarda los perfiles en el dispositivo.
+Abre el proyecto con Expo Go para SDK 58 en la misma red, o pulsa **i** para el simulador de iOS, **a** para Android y **w** para web. También puedes entrar directamente con `npm run ios`, `npm run android` o `npm run web`. El arranque levanta Metro en el puerto 8081 y el servidor de herramientas en el 4173. El cliente guarda los perfiles en el dispositivo. La [guía de sincronización de Expo](./mobile/sync/README.md) describe cómo vincular una familia cuando esté disponible el servicio compartido.
 
 ## Probar cómo cambia Hoy
 

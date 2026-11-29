@@ -3,12 +3,13 @@ import { View, Text, Pressable, Linking, Platform } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import ToolFrame from './ToolFrame';
 import { backendURL } from './backend';
-import { toolSnapshot } from './state';
+import { applyToolChange, toolSnapshot } from './state';
 import { fonts, palette } from './theme';
 
 export default function Tools({ route = 'familia', store, onChange, onBack }) {
   const frame = useRef(null),
     snapshot = useRef(toolSnapshot(store)),
+    toolStore = useRef(store),
     [session, retry] = useState(() => randomUUID());
   const [status, setStatus] = useState('loading');
   const base = backendURL();
@@ -34,7 +35,11 @@ export default function Tools({ route = 'familia', store, onChange, onBack }) {
           JSON.stringify({ scope: 'mom2-host', session, type: 'init', storage: snapshot.current })
         );
       if (msg.type === 'loaded') setStatus('ready');
-      if (msg.type === 'storage') onChange(msg.key, msg.value);
+      if (msg.type === 'storage') {
+        const previous = toolStore.current;
+        toolStore.current = applyToolChange(previous, msg.key, msg.value);
+        onChange(msg.key, msg.value, previous);
+      }
       if (msg.type === 'link' && typeof msg.url === 'string' && /^(https?:\/\/|tel:911$)/.test(msg.url))
         Linking.openURL(msg.url).catch(() => {});
     },
@@ -80,6 +85,7 @@ export default function Tools({ route = 'familia', store, onChange, onBack }) {
               accessibilityRole="button"
               onPress={() => {
                 snapshot.current = toolSnapshot(store);
+                toolStore.current = store;
                 retry(randomUUID());
                 setStatus('loading');
               }}
