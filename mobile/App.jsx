@@ -26,17 +26,15 @@ import { palette, useMomFonts } from './theme';
 import { requestAlerts, syncAlerts } from './alerts';
 import AuthBar from './AuthBar';
 
-export default function App({ familyConnection, onSignIn } = {}) {
+export default function App({ familyConnection, onSignIn, authEnabled = false } = {}) {
   if (familyConnection === null) return <SignedOut onSignIn={onSignIn} />;
   if (familyConnection) return <AccountFamily key={JSON.stringify([familyConnection.familyId, familyConnection.sessionKey])}
     connection={familyConnection} FamilyApp={FamilyApp} />;
-  return <FamilyApp />;
+  return <FamilyApp authEnabled={authEnabled} />;
 }
 
-function FamilyApp({ account }) {
+function FamilyApp({ account, authEnabled = false }) {
   const [deviceStore, setDeviceStore] = useState(null),
-export default function App({ authEnabled = false }) {
-  const [store, setStore] = useState(null),
     [screen, setScreen] = useState('home'),
     [route, setRoute] = useState('familia');
   const [action, setAction] = useState(''),
@@ -183,7 +181,7 @@ export default function App({ authEnabled = false }) {
             <Text accessibilityLiveRegion="polite">{account.hint}</Text>
           </Pressable>
         )}
-        {authEnabled && screen === 'home' && <AuthBar />}
+        {authEnabled && !account && screen === 'home' && <AuthBar />}
         {screen === 'home' && (
           <Home
             child={child}
