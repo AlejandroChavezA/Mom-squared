@@ -45,8 +45,8 @@ Two front ends share the same domain modules:
 
 **Backend URL** (`mobile/backend.js`): `EXPO_PUBLIC_API_URL` if set. Otherwise, in dev only, the Metro host plus `EXPO_PUBLIC_API_PORT` (default 4173). Release builds without `EXPO_PUBLIC_API_URL` have no tools server, but stage activities still work offline.
 
-**Auth (Clerk, in progress on `clerk-expo`).** `mobile/index.js` wraps `App` in `ClerkProvider` only when `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` is set (from `.env.local`, which is gitignored). Without the key the app runs without sign-in, so keep that path working.
+**Auth and family sync (Clerk + Convex).** `mobile/index.js` wraps `App` in `ClerkProvider` only when `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` is set (from `.env.local`, which is gitignored). Without the key the app runs without sign-in, so keep that path working. When `EXPO_PUBLIC_CONVEX_URL` is also set and the user is signed in, it calls `families:connect` and passes `App` a `familyConnection` whose `remote` adapter (`mobile/sync/convex-remote.js`) talks to `convex/families.js`. The server logic lives in `convex/familyStore.js` (tested with an in-memory db in `mobile/sync/convex-store.test.mjs`); the access contract is in `mobile/sync/README.md`. Convex validates Clerk tokens from the `convex` JWT template against `CLERK_JWT_ISSUER_DOMAIN` (set in the Convex env, not the repo). `npx convex dev` runs a local backend on 3210 and pushes `convex/` on save.
 
 ## Environment variables
 
-`MOM2_API_PORT`, `MOM2_API_HOST`, `MOM2_METRO_PORT`, `MOM2_WEB_ORIGIN`, `MOM2_AI_MODE=rules`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_API_PORT`, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. The QA scripts also read `MOM2_EXPO_QA_URL` and `MOM2_BROWSER` (default `chrome`).
+`MOM2_API_PORT`, `MOM2_API_HOST`, `MOM2_METRO_PORT`, `MOM2_WEB_ORIGIN`, `MOM2_AI_MODE=rules`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_API_PORT`, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_CONVEX_URL`, and in the Convex env `CLERK_JWT_ISSUER_DOMAIN`. The QA scripts also read `MOM2_EXPO_QA_URL` and `MOM2_BROWSER` (default `chrome`).
