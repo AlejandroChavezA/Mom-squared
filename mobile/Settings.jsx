@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { STAGES, FAMILY_PRIORITIES, stageForChild } from '../growth.js';
 import { fonts, palette as p } from './theme';
@@ -107,7 +107,9 @@ export function Settings({
   onNotifications,
   notify,
   pending,
+  syncPanel,
 }) {
+  const openedProfile = useRef(member.profile);
   const [name, setName] = useState(creating ? '' : member.profile.childName);
   const [birth, setBirth] = useState(creating ? '' : member.profile.birthDate);
   const [manual, setManual] = useState(creating ? '' : member.profile.stageOverride || '');
@@ -123,12 +125,21 @@ export function Settings({
       setError('Escribe una fecha válida en formato AAAA-MM-DD que ya haya pasado.');
       return;
     }
-    onSave({
+    const draft = {
       childName: name.trim(),
       birthDate: birth.trim(),
       stageOverride: manual || null,
       familyPriority: priority,
-    });
+    };
+    if (creating || !syncPanel) return onSave(draft);
+    // Keep a remote edit to any field mamá left untouched while her form was open.
+    const changed = Object.entries(draft).filter(([key, value]) => (value || '') !== (openedProfile.current[key] || ''));
+    if (changed.some(([key, value]) => (member.profile[key] || '') !== (openedProfile.current[key] || '') &&
+      (member.profile[key] || '') !== (value || ''))) {
+      setError('Este perfil cambió en otro dispositivo. Vuelve a abrirlo para revisar el cambio antes de guardar.');
+      return;
+    }
+    onSave(Object.fromEntries(changed));
   };
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={layout.scroll}>
@@ -203,6 +214,7 @@ export function Settings({
       <Action primary onPress={save}>
         {creating ? 'Crear perfil' : 'Guardar cambios'}
       </Action>
+      {!creating && (syncPanel || <Text style={layout.muted}>Tu familia se guarda en este dispositivo.</Text>)}
       {!creating && (
         <View style={layout.card}>
           <Action onPress={onAdd}>Agregar otro hijo o hija</Action>
