@@ -24,6 +24,8 @@ import Ask from './Ask';
 import { Settings, StageList } from './Settings';
 import { palette, useMomFonts } from './theme';
 import { requestAlerts, syncAlerts } from './alerts';
+import AuthBar from './AuthBar';
+import CloudSync, { cloudEnabled } from './CloudSync';
 
 export default function App({ familyConnection, onSignIn } = {}) {
   if (familyConnection === null) return <SignedOut onSignIn={onSignIn} />;
@@ -34,6 +36,8 @@ export default function App({ familyConnection, onSignIn } = {}) {
 
 function FamilyApp({ account }) {
   const [deviceStore, setDeviceStore] = useState(null),
+export default function App({ authEnabled = false }) {
+  const [store, setStore] = useState(null),
     [screen, setScreen] = useState('home'),
     [route, setRoute] = useState('familia');
   const [action, setAction] = useState(''),
@@ -169,6 +173,7 @@ function FamilyApp({ account }) {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: palette.ivory }}>
         <StatusBar barStyle="dark-content" />
+        {authEnabled && cloudEnabled && <CloudSync store={store} onRemote={setStore} />}
         {diskError && (
           <Text accessibilityLiveRegion="polite" style={{ backgroundColor: palette.blush, padding: 8 }}>
             Este dispositivo no pudo guardar los últimos cambios.
@@ -180,6 +185,7 @@ function FamilyApp({ account }) {
             <Text accessibilityLiveRegion="polite">{account.hint}</Text>
           </Pressable>
         )}
+        {authEnabled && screen === 'home' && <AuthBar />}
         {screen === 'home' && (
           <Home
             child={child}
