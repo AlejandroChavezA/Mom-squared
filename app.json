@@ -14,8 +14,19 @@
         "NSMicrophoneUsageDescription": "Puedes dictar un aviso y revisar la transcripción antes de guardarlo."
       }
     },
-    "android": {"package": "mx.momsquared.app"},
-    "web": {"bundler": "metro", "favicon": "./brand/app-192.png"},
-    "plugins": ["expo-font", "expo-notifications"]
+    "android": {
+      "package": "mx.momsquared.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./brand/app-192.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-notifications",
+      "expo-secure-store",
+      "expo-web-browser",
+      "@clerk/expo"
+    ]
   }
 }
