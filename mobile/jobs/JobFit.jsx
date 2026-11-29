@@ -5,7 +5,7 @@ import { matchDaycares } from '../../extras/daycare-directory.js';
 import { evaluateJobFit } from '../../extras/job-fit.js';
 import { jobMapLinks } from '../../extras/jobs-search.js';
 import { Button, Card, Copy, Field, Heading, Source, Status, ui } from '../activities/controls';
-import { fonts, palette } from '../theme';
+import { fonts, palette, surfaces } from '../theme';
 import { daycareKey, editFitField, initialFitDraft, selectFitDaycare } from './job-fit-draft.js';
 
 const pageSize = 4;
@@ -171,10 +171,11 @@ export default function JobFit({ job, draft, onDraftChange, onBack }) {
 const styles = StyleSheet.create({
   page: { alignSelf: 'center', width: '100%', maxWidth: 700 },
   directory: { gap: 10, paddingTop: 8 },
-  choice: { padding: 12, minHeight: 48, gap: 5, borderWidth: 1, borderColor: palette.line, borderRadius: 12 },
+  choice: { ...surfaces.inset, padding: 14, minHeight: 48, gap: 5, borderWidth: 1,
+    borderColor: palette.line, backgroundColor: palette.ivory },
   chosen: { backgroundColor: palette.tint, borderColor: palette.lavender },
   directoryDetail: { color: palette.lavender, fontFamily: fonts.strong, fontSize: 13 },
-  outcome: { gap: 6, borderRadius: 14, backgroundColor: palette.surface, padding: 14 },
+  outcome: { ...surfaces.card, gap: 8, padding: 18 },
   match: { backgroundColor: palette.tint },
   conflict: { backgroundColor: palette.blush },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Action } from './Settings';
 import { Heading, ui } from './activities/controls';
-import { fonts, palette } from './theme';
+import { fonts, palette, surfaces } from './theme';
 
 const clock = require('./assets/icons/clock.png');
 const book = require('./assets/icons/book.png');
@@ -54,14 +54,13 @@ export default function Family({ family, member, onSelectChild, onAgenda, onMemo
 
 const styles = StyleSheet.create({
   page: { width: '100%', alignSelf: 'center', maxWidth: 820, paddingTop: 24, gap: 15 },
-  profiles: { backgroundColor: palette.tint, borderColor: palette.tint, marginBottom: 5 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  entry: { width: '100%', minHeight: 68, paddingHorizontal: 13, paddingVertical: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.surface,
-    borderWidth: 1, borderColor: palette.line, borderRadius: 16 },
+  profiles: { backgroundColor: palette.tint, marginBottom: 5 },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  entry: { ...surfaces.card, width: '100%', minHeight: 72, paddingHorizontal: 17, paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12 },
   wide: { width: '48%', flexGrow: 1 },
   pressed: { backgroundColor: palette.tint },
-  iconPanel: { width: 41, height: 41, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
+  iconPanel: { ...surfaces.inset, width: 42, height: 42, alignItems: 'center', justifyContent: 'center',
     backgroundColor: palette.tint },
   icon: { width: 22, height: 22, tintColor: palette.lavender },
   chevron: { width: 14, height: 16, tintColor: palette.lavender },

@@ -2,7 +2,7 @@ import React, {useRef} from 'react';
 import {Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {STAGES} from '../growth.js';
 import JobSearchButton from './jobs/JobSearchButton';
-import {fonts, palette} from './theme';
+import {fonts, palette, surfaces} from './theme';
 
 const brandMark = require('../brand/logo-m2.png');
 const stageArt = {
@@ -62,7 +62,7 @@ function ActionRow({ action, primary, onPress }) {
       <Icon name="chevron" size={17} color={primary ? palette.plum : palette.lavender} />
       <Pressable accessibilityRole="button" accessibilityLabel={action.title} accessibilityHint={action.detail}
         aria-describedby={detailId} onPress={onPress}
-        style={({pressed, focused}) => [styles.actionHit, pressed && styles.actionHighlight, focused && styles.focused]}/>
+        style={({pressed, focused}) => [styles.actionHit, primary && styles.primaryHit, pressed && styles.actionHighlight, focused && styles.focused]}/>
     </View>
   );
 }
@@ -222,11 +222,11 @@ const styles = StyleSheet.create({
   currentOption: { backgroundColor: palette.lavender, borderColor: palette.lavender },
   childName: { fontFamily: fonts.strong, fontSize: 14, color: palette.lavender },
   currentName: { color: palette.ivory },
-  hero: { marginTop: 4, backgroundColor: palette.lavender, borderRadius: 23, overflow: 'hidden' },
-  heroWide: { marginTop: 12, borderRadius: 29 },
+  hero: { ...surfaces.feature, marginTop: 4, backgroundColor: palette.lavender, overflow: 'hidden' },
+  heroWide: { marginTop: 12 },
   heroTop: { flexDirection: 'row', alignItems: 'stretch', minHeight: 192 },
   heroTopWide: { minHeight: 268 },
-  heroCopy: { flex: 1, minWidth: 0, alignSelf: 'center', paddingLeft: 18, paddingRight: 8, paddingVertical: 16, gap: 5 },
+  heroCopy: { flex: 1, minWidth: 0, alignSelf: 'center', paddingLeft: 21, paddingRight: 8, paddingVertical: 18, gap: 6 },
   heroCopyWide: { paddingLeft: 38, paddingRight: 18, paddingVertical: 28, gap: 6 },
   date: { fontFamily: fonts.strong, fontSize: 14, lineHeight: 21, color: palette.blush },
   dateMobile: { fontSize: 12, lineHeight: 18 },
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   artPanel: { width: '36%', overflow: 'hidden', backgroundColor: palette.blush, borderTopLeftRadius: 75, borderBottomLeftRadius: 9 },
   artWide: { width: '44%', borderTopLeftRadius: 145, borderBottomLeftRadius: 18 },
   photo: { position: 'absolute', width: '100%', height: '100%' },
-  ask: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 13,
+  ask: { ...surfaces.inset, alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: palette.blush, paddingVertical: 9, paddingHorizontal: 15, marginTop: 8 },
   askMobile: { maxWidth: '100%', marginTop: 8, paddingHorizontal: 9, gap: 5 },
   askLabel: { color: palette.plum, fontFamily: fonts.strong, fontSize: 14, lineHeight: 20, flexShrink: 1 },
@@ -254,18 +254,19 @@ const styles = StyleSheet.create({
   actionList: { marginTop: 10 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 5, paddingVertical: 15,
     borderBottomWidth: 1, borderBottomColor: '#DAD3DA', minHeight: 78 },
-  primaryAction: { backgroundColor: palette.salmon, paddingHorizontal: 16, paddingVertical: 18,
-    borderRadius: 18, borderBottomWidth: 0, minHeight: 90 },
+  primaryAction: { ...surfaces.card, backgroundColor: palette.salmon, borderColor: palette.salmon,
+    borderBottomColor: palette.salmon, paddingHorizontal: 18, paddingVertical: 20, marginBottom: 5, minHeight: 94 },
   actionCopy: { flex: 1, minWidth: 0, gap: 4 },
   actionIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  primaryIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#F4C9BA' },
+  primaryIcon: { ...surfaces.inset, width: 42, height: 42, backgroundColor: palette.blush },
   actionTitle: { color: palette.charcoal, fontFamily: fonts.heading, fontSize: 16, lineHeight: 22, letterSpacing: -.4 },
   primaryTitle: { fontSize: 19, lineHeight: 25, letterSpacing: -.6 },
   detail: { fontFamily: fonts.body, color: palette.muted, fontSize: 14, lineHeight: 21 },
   primaryDetail: { color: '#40363C' },
-  actionHit: { ...StyleSheet.absoluteFillObject, borderRadius: 15 },
+  actionHit: { ...StyleSheet.absoluteFillObject, ...surfaces.inset },
+  primaryHit: { borderRadius: surfaces.card.borderRadius },
   actionHighlight: { backgroundColor: 'rgba(81,68,119,0.12)' },
-  next: { paddingHorizontal: 4, paddingVertical: 7, gap: 5 },
+  next: { ...surfaces.card, paddingHorizontal: 20, paddingVertical: 16, gap: 6 },
   nextIntro: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   nextLabel: { fontFamily: fonts.strong, fontSize: 13, lineHeight: 19, color: palette.lavender, flexShrink: 1 },
   nextTitle: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 27, color: palette.plum, letterSpacing: -.6 },

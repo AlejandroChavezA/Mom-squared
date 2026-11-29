@@ -4,7 +4,7 @@ import { randomUUID } from 'expo-crypto';
 import { validDate } from '../growth.js';
 import { Button, Field, Status, updateGrowth, ui } from './activities/controls';
 import { memoryDay, memorySections, saveMemory } from './memories';
-import { fonts, palette as p } from './theme';
+import { fonts, palette as p, surfaces } from './theme';
 
 const book = require('./assets/icons/book.png');
 const weekday = new Intl.DateTimeFormat('es-MX', { weekday: 'short', timeZone: 'UTC' });
@@ -138,8 +138,8 @@ const s = StyleSheet.create({
   page: { alignSelf: 'center', width: '100%', maxWidth: 760, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 44 },
   editorPage: { alignSelf: 'center', width: '100%', maxWidth: 700, padding: 20, gap: 12 },
   header: { gap: 14 },
-  cover: { paddingHorizontal: 22, paddingVertical: 26, backgroundColor: p.plum, borderLeftWidth: 7,
-    borderLeftColor: p.salmon, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 15 },
+  cover: { ...surfaces.feature, paddingHorizontal: 24, paddingVertical: 26, backgroundColor: p.plum,
+    borderLeftWidth: 7, borderLeftColor: p.salmon, flexDirection: 'row', alignItems: 'center', gap: 15 },
   coverText: { flex: 1, gap: 4 },
   coverName: { fontFamily: fonts.strong, fontSize: 15, color: p.blush },
   coverTitle: { fontFamily: fonts.heading, color: p.ivory, fontSize: 34, lineHeight: 42, letterSpacing: -1.3 },
@@ -149,10 +149,11 @@ const s = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
   count: { fontFamily: fonts.strong, color: p.plum, fontSize: 17 },
   empty: { paddingVertical: 20, gap: 6 },
-  form: { borderRadius: 16, borderColor: p.line, borderWidth: 1, backgroundColor: p.surface, padding: 17, gap: 14 },
+  form: { ...surfaces.card, padding: 20, gap: 14 },
   month: { color: p.lavender, fontFamily: fonts.heading, fontSize: 22, marginTop: 24, marginBottom: 10 },
-  entry: { flexDirection: 'row', gap: 15, paddingVertical: 15, borderTopWidth: 1, borderColor: p.line },
-  calendarDay: { width: 50, alignItems: 'center' },
+  entry: { ...surfaces.card, flexDirection: 'row', gap: 14, padding: 16, marginBottom: 10 },
+  calendarDay: { ...surfaces.inset, width: 50, alignItems: 'center', alignSelf: 'flex-start',
+    backgroundColor: p.tint, paddingVertical: 6 },
   dayNumber: { color: p.plum, fontFamily: fonts.heading, fontVariant: ['tabular-nums'], fontSize: 23 },
   weekday: { fontFamily: fonts.body, color: p.muted, fontSize: 13 },
   entryText: { flex: 1, gap: 4 },

@@ -250,7 +250,7 @@ function FamilyApp({ account, authEnabled = false }) {
   };
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: palette.ivory }}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: palette.ivory }}>
         <StatusBar barStyle="dark-content" />
         {diskError && (
           <View style={{ backgroundColor: palette.blush, padding: 10, gap: 6 }}>

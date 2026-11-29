@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { agendaForDay, shiftAgendaDay } from './agenda';
-import { fonts, palette as p } from './theme';
+import { fonts, palette as p, surfaces } from './theme';
 
 const shortMonth = new Intl.DateTimeFormat('es-MX', { month: 'short', timeZone: 'UTC' });
 const fullDay = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -41,12 +41,12 @@ export default function AgendaPreview({ member, today, onOpen }) {
 }
 
 const s = StyleSheet.create({
-  card: { width: '100%', backgroundColor: p.tint, borderRadius: 19, borderCurve: 'continuous',
-    paddingHorizontal: 20, paddingVertical: 18, gap: 10 },
+  card: { ...surfaces.card, width: '100%', backgroundColor: p.tint,
+    paddingHorizontal: 20, paddingVertical: 20, gap: 12 },
   pressed: { backgroundColor: '#E4DFEF' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  leaf: { minWidth: 48, paddingBottom: 4, backgroundColor: p.surface, overflow: 'hidden',
-    borderRadius: 7, alignItems: 'center', borderWidth: 1, borderColor: '#DACDD6' },
+  leaf: { ...surfaces.inset, minWidth: 50, paddingBottom: 5, backgroundColor: p.surface, overflow: 'hidden',
+    alignItems: 'center', borderWidth: 1, borderColor: p.line },
   binding: { alignSelf: 'stretch', height: 7, backgroundColor: p.salmon },
   number: { color: p.plum, fontFamily: fonts.heading, fontVariant: ['tabular-nums'], fontSize: 21, lineHeight: 25 },
   month: { color: p.muted, fontFamily: fonts.strong, fontSize: 11 },

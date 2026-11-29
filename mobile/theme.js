@@ -13,6 +13,14 @@ export const palette = {
   surface: '#FFFCFA',
   tint: '#EEEBF5',
 };
+export const surfaces = {
+  feature: { borderRadius: 30, borderCurve: 'continuous' },
+  card: {
+    borderRadius: 26, borderCurve: 'continuous', borderWidth: 1,
+    borderColor: palette.line, backgroundColor: palette.surface,
+  },
+  inset: { borderRadius: 15, borderCurve: 'continuous' },
+};
 export const fonts = {
   heading: 'MomJakarta',
   body: 'MomInter',

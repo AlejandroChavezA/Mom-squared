@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { DAYS, ZONES } from '../demo-data.js';
 import { STAGES, FAMILY_PRIORITIES, stageForChild } from '../growth.js';
 import { Field } from './activities/controls';
-import { fonts, palette as p } from './theme';
+import { fonts, palette as p, surfaces } from './theme';
 
 export const layout = {
   scroll: {
@@ -18,12 +18,9 @@ export const layout = {
   body: { fontFamily: fonts.body, color: p.charcoal, lineHeight: 23, fontSize: 15 },
   muted: { fontFamily: fonts.body, color: p.muted, lineHeight: 22, fontSize: 14 },
   card: {
-    padding: 18,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: p.line,
-    backgroundColor: p.surface,
-    gap: 12,
+    ...surfaces.card,
+    padding: 20,
+    gap: 14,
   },
   label: { fontFamily: fonts.strong, color: p.charcoal, fontSize: 15 },
   input: {
@@ -34,7 +31,7 @@ export const layout = {
     borderColor: p.lilac,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    borderRadius: 10,
+    ...surfaces.inset,
     minHeight: 46,
     backgroundColor: 'white',
   },
@@ -57,7 +54,7 @@ export function Action({
         justifyContent: 'center',
         paddingHorizontal: 14,
         paddingVertical: 10,
-        borderRadius: 12,
+        ...surfaces.inset,
         borderWidth: 1,
         backgroundColor: primary ? p.salmon : selected ? p.lavender : p.surface,
         borderColor: primary ? p.salmon : selected ? p.lavender : p.line,

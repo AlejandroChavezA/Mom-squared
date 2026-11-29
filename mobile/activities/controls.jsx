@@ -1,17 +1,14 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { fonts, palette } from '../theme.js';
+import { fonts, palette, surfaces } from '../theme.js';
 export const colors = { ...palette, dark: palette.charcoal, paper: palette.surface, border: palette.line };
 export const ui = StyleSheet.create({
   page: { gap: 16, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 26 },
   card: {
-    gap: 12,
-    padding: 17,
-    backgroundColor: colors.paper,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 20,
+    ...surfaces.card,
+    gap: 14,
+    padding: 20,
   },
   title: { fontSize: 29, lineHeight: 36, fontFamily: fonts.heading, color: colors.lavender },
   subtitle: { fontSize: 19, lineHeight: 25, fontFamily: fonts.heading, color: colors.lavender },
@@ -22,7 +19,7 @@ export const ui = StyleSheet.create({
   btn: {
     minHeight: 44,
     minWidth: 44,
-    borderRadius: 12,
+    ...surfaces.inset,
     paddingHorizontal: 14,
     paddingVertical: 10,
     justifyContent: 'center',
@@ -50,7 +47,7 @@ export const ui = StyleSheet.create({
     minHeight: 46,
     borderWidth: 1,
     borderColor: colors.lilac,
-    borderRadius: 12,
+    ...surfaces.inset,
     paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: colors.ivory,
@@ -62,7 +59,7 @@ export const ui = StyleSheet.create({
     backgroundColor: colors.tint,
     borderLeftWidth: 3,
     borderLeftColor: colors.lavender,
-    borderRadius: 8,
+    ...surfaces.inset,
     gap: 5,
   },
   checked: { color: colors.muted, textDecorationLine: 'line-through' },

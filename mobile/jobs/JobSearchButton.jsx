@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { fonts, palette } from '../theme';
+import { fonts, palette, surfaces } from '../theme';
 
 export default function JobSearchButton({ detail, quiet = false, onPress }) {
   return (
@@ -17,10 +17,9 @@ export default function JobSearchButton({ detail, quiet = false, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  link: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16,
-    paddingVertical: 12, backgroundColor: palette.tint, borderRadius: 14 },
-  quiet: { paddingHorizontal: 4, borderTopWidth: 1, borderTopColor: palette.line,
-    borderRadius: 0, backgroundColor: 'transparent' },
+  link: { ...surfaces.card, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingHorizontal: 20, paddingVertical: 16, backgroundColor: palette.tint },
+  quiet: { backgroundColor: palette.surface },
   copy: { flex: 1, gap: 3 },
   title: { fontFamily: fonts.strong, color: palette.lavender, fontSize: 15, lineHeight: 22 },
   detail: { fontFamily: fonts.body, color: palette.muted, fontSize: 14, lineHeight: 21 },

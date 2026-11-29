@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { FlatList, Image, Keyboard, StyleSheet, Text, View } from 'react-native';
 import { filterJobs, jobSearchLinks } from '../../extras/jobs-search.js';
 import { Button, Card, Copy, Field, Heading, Source, Status, ui } from '../activities/controls.jsx';
-import { fonts, palette } from '../theme.js';
+import { fonts, palette, surfaces } from '../theme.js';
 
 const emptyFilters = { query: '', location: '', mode: '', schedule: '' };
 const modes = { remote: 'Remoto', hybrid: 'Híbrido', onsite: 'Presencial' };
@@ -144,17 +144,17 @@ export default function JobSearch({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.ivory },
   content: { width: '100%', maxWidth: 740, alignSelf: 'center', paddingHorizontal: 16, paddingBottom: 32 },
-  header: { gap: 13, paddingTop: 8, paddingBottom: 12 },
+  header: { gap: 16, paddingTop: 8, paddingBottom: 14 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 },
   brand: { color: palette.plum, fontFamily: fonts.strong, letterSpacing: 1.4, fontSize: 13 },
-  hero: { flexDirection: 'row', overflow: 'hidden', borderRadius: 20, backgroundColor: palette.blush },
-  heroCopy: { flex: 1, gap: 8, padding: 18, justifyContent: 'center' },
+  hero: { ...surfaces.feature, flexDirection: 'row', overflow: 'hidden', backgroundColor: palette.blush },
+  heroCopy: { flex: 1, minWidth: 0, gap: 8, padding: 20, justifyContent: 'center' },
   title: { fontFamily: fonts.heading, color: palette.plum, fontSize: 30, lineHeight: 36, letterSpacing: -1.2 },
   intro: { fontFamily: fonts.body, color: palette.charcoal, fontSize: 15, lineHeight: 22 },
   photo: { width: '33%', height: '100%', minHeight: 140 },
-  program: { gap: 6, padding: 16, borderRadius: 16, backgroundColor: palette.tint },
+  program: { ...surfaces.card, gap: 8, padding: 20, backgroundColor: palette.tint },
   company: { fontFamily: fonts.strong, color: palette.muted, fontSize: 14 },
-  cardSpace: { paddingBottom: 10 },
+  cardSpace: { paddingBottom: 14 },
   summary: { color: palette.plum, fontFamily: fonts.strong, fontSize: 14, lineHeight: 21 },
   footer: { gap: 16, paddingTop: 4 },
 });
