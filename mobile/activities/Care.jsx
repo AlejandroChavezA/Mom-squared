@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { DAYS, GARDENS } from '../../demo-data.js';
-import { capacityLabel, evaluateGarden, nextAction, TASKS, transitionTask } from '../../planner.js';
+import {
+  capacityLabel, evaluateGarden, gardenReplyLabel, GARDEN_REPLIES,
+  nextAction, recordGardenReply, TASKS, transitionTask,
+} from '../../planner.js';
 import { actualOuting, gameFor, outingPlan, recentEstimate } from '../../extras/model.js';
 import { localDay } from '../../school/notices.js';
 import { Button, Card, Copy, Field, Heading, Source, Status, ui, updateGrowth } from './controls.jsx';
@@ -11,6 +14,7 @@ export function Gardens({ member, onUpdate }) {
   const [day, setDay] = useState(initial);
   const [time, setTime] = useState(member.profile.schedule?.[initial] || '');
   const [status, setStatus] = useState('');
+  const [editingReply, setEditingReply] = useState(null);
   function changeDay(key) {
     setDay(key);
     setTime(member.profile.schedule?.[key] || '');
@@ -80,6 +84,34 @@ export function Gardens({ member, onUpdate }) {
           <Copy muted>
             {capacityLabel(g)} · {g.capacity.asOf}. Horarios y traslados de ejemplo.
           </Copy>
+          <View style={ui.divider}>
+            <Copy>Respuesta de la sede para {member.profile.childName}</Copy>
+            <Copy muted>{gardenReplyLabel(member, g.id)}</Copy>
+            {editingReply === g.id ? (
+              <>
+                <Copy muted>Anota lo que te comunicó {g.name}.</Copy>
+                <View style={ui.rows}>
+                  {Object.entries(GARDEN_REPLIES).map(([value, label]) => (
+                    <Button
+                      key={value}
+                      selected={(member.gardenReplies?.[g.id]?.status || 'pending') === value}
+                      onPress={() => {
+                        onUpdate((m) => recordGardenReply(m, g.id, value));
+                        setEditingReply(null);
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                  <Button kind="quiet" onPress={() => setEditingReply(null)}>Cancelar</Button>
+                </View>
+              </>
+            ) : (
+              <Button kind="quiet" label={'Editar respuesta de ' + g.name} onPress={() => setEditingReply(g.id)}>
+                Editar respuesta
+              </Button>
+            )}
+          </View>
           <Button
             kind={member.savedGardenId === g.id ? 'secondary' : 'primary'}
             selected={member.savedGardenId === g.id}

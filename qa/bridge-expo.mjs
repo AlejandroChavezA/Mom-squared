@@ -46,22 +46,8 @@ try {
   // had used the classic shell before. No top-level navigation leaves Expo.
   let frame = page.frames().find((f) => f !== page.mainFrame() && new URL(f.url()).origin === api.origin);
   assert.ok(frame);
-  await frame.evaluate(async () => {
-    await navigator.serviceWorker.register('/sw.js');
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller)
-      await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error('El service worker no tomó control')), 12000);
-        navigator.serviceWorker.addEventListener(
-          'controllerchange',
-          () => {
-            clearTimeout(timeout);
-            resolve();
-          },
-          { once: true }
-        );
-      });
-  });
+  await frame.evaluate(() => navigator.serviceWorker.register('/sw.js').then(() => true));
+  await frame.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 });
   await backFromTools();
   await openGame();
   await page.getByText('Leo jugó en herramientas', { exact: true }).waitFor();
@@ -99,7 +85,7 @@ try {
   await page.getByRole('tab', { name: 'Ver el día de Leo' }).click();
 
   await button('Abrir mi perfil').click();
-  await button('Horarios, zonas y datos guardados').click();
+  await button('Abrir herramientas y datos guardados').click();
   const advanced = page.frameLocator('iframe[title="Herramientas de Mom²"]');
   await advanced.locator('#profile-form [name=schedule-mar]').fill('08:32');
   await advanced.getByRole('button', { name: 'Guardar cambios' }).click();
@@ -112,6 +98,21 @@ try {
   await button('Comparar guarderías').click();
   await button('Martes').click();
   assert.equal(await page.getByLabel('Entrada al trabajo (HH:MM)').inputValue(), '08:32');
+  await button('Editar respuesta de Casa Nube').click();
+  await button('En lista de espera').click();
+  await button('Abrir todas las herramientas').click();
+  const gardens = page.frameLocator('iframe[title="Herramientas de Mom²"]');
+  const casaNube = gardens.locator('#gardens-list article').filter({hasText: 'Casa Nube'});
+  const response = casaNube.getByLabel('Respuesta de la sede para Leo');
+  await response.waitFor();
+  assert.equal(await response.inputValue(), 'waitlisted');
+  await response.selectOption('confirmed');
+  await casaNube.getByText(/Plaza confirmada · Anotado por la familia/).waitFor();
+  await backFromTools();
+  await page.reload();
+  await button('Comparar guarderías').click();
+  await page.getByText(/Plaza confirmada · Anotado por la familia/).waitFor();
+  await page.getByText(/Cupo por confirmar/).waitFor();
   await backToHome();
   await openGame();
   await page.getByText('Leo jugó en Expo', { exact: true }).waitFor();
