@@ -9,18 +9,19 @@ import { syncAlerts } from '../alerts';
 import { createLinkedFamily } from './linked-family.js';
 import ConflictDetails from './ConflictDetails';
 
-function AccountPage({ children }) {
+export function AccountPage({ children }) {
   return <SafeAreaProvider><SafeAreaView style={{ flex: 1 }}>
     <ScrollView contentContainerStyle={layout.scroll}>{children}</ScrollView>
   </SafeAreaView></SafeAreaProvider>;
 }
 
-export function SignedOut({ onSignIn }) {
+export function SignedOut({ onSignIn, children }) {
   useEffect(() => { syncAlerts({ members: [] }).catch(() => {}); }, []);
   return <AccountPage>
     <Text accessibilityRole="header" style={layout.heading}>Tu cuenta de Mom²</Text>
     <Text style={layout.body}>Inicia sesión para abrir los perfiles de tu familia.</Text>
     {onSignIn && <Action primary onPress={onSignIn}>Iniciar sesión</Action>}
+    {children}
   </AccountPage>;
 }
 

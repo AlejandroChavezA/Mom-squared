@@ -21,9 +21,6 @@ export default function AuthBar() {
       }}
     >
       <Show when="signed-out">
-        <Text style={{ color: palette.muted, fontFamily: fonts.body, fontSize: 14 }}>
-          Guarda tu familia en tu cuenta
-        </Text>
         <SignInButton mode="modal">
           <button
             type="button"

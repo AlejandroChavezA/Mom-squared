@@ -1,12 +1,14 @@
 # Conexión de Expo con la familia
 
-El cliente de Expo guarda los cambios en el dispositivo y los reintenta al recuperar conexión. La cuenta se abre con Clerk y la familia se guarda en Convex ([#42](https://github.com/AlejandroChavezA/Mom-squared/issues/42)). Sin las variables de Clerk y Convex, el arranque conserva el modo local.
+El cliente de Expo guarda los cambios en el dispositivo y los reintenta al recuperar conexión. La cuenta se abre con Clerk y la familia se guarda en Convex ([#42](https://github.com/AlejandroChavezA/Mom-squared/issues/42)). Sin clave de Clerk, Expo conserva el uso local. Con Clerk configurado, primero comprueba la sesión. Si falta la URL de Convex, muestra el estado de la cuenta y permite cerrar sesión.
 
 ## Integrar la sesión
 
-El punto de entrada entrega a `App` una `familyConnection` sólo después de autenticar a la persona y comprobar a qué familia pertenece. La conexión incluye `familyId`, un adaptador `remote` estable para esa sesión y la acción `signOut`. Al salir pasa `familyConnection={null}` y `onSignIn` para mostrar el acceso sin datos privados. Si se renueva la identidad dentro de la misma familia, `sessionKey` permite desmontar la sesión anterior. Usa un identificador de sesión sin secretos para esa clave. La ausencia de la propiedad conserva el uso sólo en el dispositivo.
+Cada sesión de Clerk abre su propio cliente de Convex. Expo recuerda el `familyId` confirmado por `families:connect` para esa cuenta, de modo que puede abrir sus perfiles guardados cuando pierde la red. Al cambiar de cuenta o salir, desmonta la vista y el cliente anterior. Si Convex rechaza la sesión, Expo muestra el acceso a la cuenta y deja de usar esa asociación local.
 
-El adaptador traduce estas dos operaciones a la API o al SDK que entregue Sas. Los nombres representan operaciones internas del cliente Expo.
+La conexión que recibe `App` incluye `familyId`, el adaptador `remote`, `sessionKey` y la acción `signOut`. `sessionKey` es el identificador de la sesión de Clerk. Los tokens se manejan entre los proveedores de Clerk y Convex.
+
+El adaptador de Expo traduce estas operaciones al contrato de Convex.
 
 | Operación | Resultado esperado |
 | --- | --- |
@@ -21,7 +23,7 @@ Cada entrada de `records` corresponde a un hijo identificado por una clave estab
 
 ## Entorno de Convex (#42)
 
-`mobile/index.js` arma la `familyConnection` cuando Clerk tiene sesión y `EXPO_PUBLIC_CONVEX_URL` está definida. El adaptador está en `mobile/sync/convex-remote.js` y las funciones en `convex/families.js`.
+`mobile/index.js` arma la `familyConnection` cuando Clerk tiene sesión y `EXPO_PUBLIC_CONVEX_URL` está definida. La selección de la sesión y la caché por cuenta están en `mobile/sync/ClerkFamilyGate.jsx`, el adaptador en `mobile/sync/convex-remote.js` y las funciones en `convex/families.js`.
 
 **Autenticación.** El cliente pide a Clerk un token con la plantilla JWT `convex` (`aud: convex`). Convex lo valida con `CLERK_JWT_ISSUER_DOMAIN`, que se define en el entorno de Convex y no en el repositorio. Cada función toma la cuenta de `ctx.auth`, nunca de los argumentos.
 
