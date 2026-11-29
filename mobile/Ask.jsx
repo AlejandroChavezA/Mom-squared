@@ -4,7 +4,7 @@ import { DAYS } from '../demo-data.js';
 import { isJobSearchIntent } from '../extras/jobs-search.js';
 import { completeSchedulePeriod, isScheduleAnswer, readSchedule } from '../si/schedule.mjs';
 import { backendURL } from './backend';
-import JobSearchLink from './JobSearchLink';
+import JobSearchButton from './jobs/JobSearchButton';
 import { Action, layout } from './Settings';
 import { palette as p } from './theme';
 
@@ -179,7 +179,7 @@ export default function Ask({ stage, member, onUpdate, onAction, onBack, onTools
             {result.text}
           </Text>
           {!!result.source && <Text style={layout.muted}>{result.source}</Text>}
-          {result.jobs && <JobSearchLink />}
+          {result.jobs && <JobSearchButton onPress={() => onAction('empleo')} />}
           {result.changes && (
             <Action
               primary

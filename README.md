@@ -43,9 +43,9 @@ Desde **Mi perfil → Horarios, zonas y servicio médico** se pueden editar la j
 
 La interfaz nativa incluye preparación de salidas, juegos, listas escolares, avisos con confirmación y relevo. Para los recordatorios del teléfono, la mamá concede permiso desde el perfil. El dispositivo programa los avisos con fecha futura. Al corregir o silenciar uno, se actualiza la programación.
 
-Desde **Hoy → Buscar empleo**, ENCAJE abre las bolsas públicas de H&M Group, Bosch y Accor para México en un solo buscador. Se puede filtrar por puesto, ciudad, modalidad y jornada, abrir la oferta original y conocer el programa de regreso laboral de Luzz. El catálogo se actualiza cada cinco minutos cuando hay conexión.
+Desde **Hoy → Buscar empleo** o desde **Hablar con alfre.si**, ENCAJE permite buscar y evaluar vacantes dentro de Mom² para iOS, Android y web. En los teléfonos consulta directamente por HTTPS las bolsas de H&M Group, Bosch y Accor en México. Puedes filtrar por puesto, ciudad, modalidad y jornada. Los enlaces externos abren el anuncio original, el mapa o el programa de regreso laboral de Luzz.
 
-En **Evaluar guardería y sueldo** puedes elegir una de las guarderías IMSS de la localidad, con las del mismo código postal primero cuando la empresa publica ese dato. También puedes escribir otra dirección. El mapa permite revisar la ruta y el cálculo compara el turno con la apertura, el cierre y el traslado que indiques. El cálculo mensual parte del sueldo neto, descuenta cuidado y transporte y lo compara con la cantidad que necesitas conservar. Los campos que faltan se pueden completar con datos de la empresa y la guardería. El comparador anterior con tres anuncios ficticios sigue disponible desde ENCAJE. Las direcciones y los horarios provienen del [directorio 2026 del IMSS](https://www.imss.gob.mx/servicios/guarderias).
+En **Evaluar guardería y sueldo** puedes elegir una de las guarderías IMSS de la localidad, con las del mismo código postal primero cuando la empresa publica ese dato. También puedes escribir otra dirección. El cálculo compara el turno con la apertura, el cierre y el traslado que indiques. Del sueldo neto mensual descuenta cuidado y transporte y compara el resultado con la cantidad que necesitas conservar. Al volver a la lista, cada tarjeta conserva su evaluación durante la visita. Las apps móviles incluyen las direcciones y los horarios del [directorio 2026 del IMSS](https://www.imss.gob.mx/servicios/guarderias).
 
 Las pantallas de herramientas se abren dentro de la app y comparten el perfil activo. Allí se puede dictar, leer una captura escolar y compartir un encargo revocable. En Mac compatible, el servidor puede usar el modelo de lenguaje local de Apple, Vision y el modelo de voz en español instalado. Cuando no está disponible el modelo de interpretación, la entrada escrita y las reglas locales permiten continuar. Las fotos y el audio solo se procesan cuando la mamá usa esas funciones.
 
@@ -57,8 +57,8 @@ Para probar cómo responde alfre.si cuando el modelo está desconectado, arranca
 
 | Comando | Qué comprueba |
 | --- | --- |
-| `npm test` | Etapas, prioridades, perfiles, horarios, avisos escolares, encargos, recordatorios y migración. |
-| `npm run test:expo` | Dos hijos en Expo Web, edición sin red, cambio de etapa, intercambio con las herramientas y recuperación tras fallos de lectura o guardado. Requiere Chrome y Metro en el puerto 8081. |
+| `npm test` | Datos y reglas de perfiles, agenda, avisos, vacantes, guarderías, horarios y cálculo de ingreso. |
+| `npm run test:expo` | Perfiles y recuperación sin red, herramientas, navegación, agenda, recuerdos y evaluación de vacantes en Expo Web. Requiere Chrome, Metro en el puerto 8081 y el servidor en el 4173. |
 | `npm run test:navegador` | Herramientas web, cambios de un solo día, recuperación sin red y reinicio. Requiere Chrome y servidor en el puerto 4173. |
 | `node qa/etapas.mjs` | Cambio de etapa durante un cumpleaños, corrección familiar e historial de cuidado en las herramientas web. |
 | `npm run export` | Paquetes de producción para iOS, Android y web en la carpeta local `dist/`. |

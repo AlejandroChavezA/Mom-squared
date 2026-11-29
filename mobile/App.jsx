@@ -29,6 +29,7 @@ import { Settings, StageList } from './Settings';
 import { palette, useMomFonts } from './theme';
 import { requestAlerts, syncAlerts } from './alerts';
 import AuthBar from './AuthBar';
+import Employment from './jobs/Employment';
 
 export default function App({ authEnabled = false }) {
   const [store, setStore] = useState(null),
@@ -41,6 +42,8 @@ export default function App({ authEnabled = false }) {
   const [readError, setReadError] = useState(false);
   const [section, setSection] = useState('hoy');
   const [agendaDate, setAgendaDate] = useState(null);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [jobsOrigin, setJobsOrigin] = useState('home');
   const [readAttempt, setReadAttempt] = useState(0);
   const [writeAttempt, setWriteAttempt] = useState(0);
   const [fontsReady, fontError] = useMomFonts();
@@ -101,12 +104,14 @@ export default function App({ authEnabled = false }) {
     setScreen('home');
   }, []);
   const back = useCallback(() => {
-    if (screen === 'agendaSchool') setScreen('agenda');
+    if (screen === 'employment' && selectedJob) setSelectedJob(null);
+    else if (screen === 'employment') setScreen(jobsOrigin);
+    else if (screen === 'agendaSchool') setScreen('agenda');
     else if (screen === 'tools' && section === 'guarderias') setScreen('activity');
     else if (screen === 'tools' && section === 'perfil') setScreen('profile');
     else if (section === 'familia' && screen !== 'family') setScreen('family');
     else home();
-  }, [screen, section, home]);
+  }, [screen, section, home, selectedJob, jobsOrigin]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'home') return false;
@@ -183,6 +188,12 @@ export default function App({ authEnabled = false }) {
     setScreen('tools');
   };
   const openAction = (id) => {
+    if (id === 'empleo') {
+      setJobsOrigin(screen);
+      setSelectedJob(null);
+      setScreen('employment');
+      return;
+    }
     if (id === 'guarderias') {
       selectTab('guarderias');
       return;
@@ -282,15 +293,20 @@ export default function App({ authEnabled = false }) {
           {screen === 'stages' && (
             <StageList stage={stage} onBack={home} onEdit={() => selectTab('perfil')} />
           )}
-          {screen === 'ask' && (
-            <Ask
-              member={member}
-              stage={stage}
-              onUpdate={update}
-              onAction={openAction}
-              onBack={home}
-              onTools={() => openTools('hoy')}
-            />
+          {(screen === 'ask' || (screen === 'employment' && jobsOrigin === 'ask')) && (
+            <View style={{ flex: 1, display: screen === 'ask' ? 'flex' : 'none' }}>
+              <Ask
+                member={member}
+                stage={stage}
+                onUpdate={update}
+                onAction={openAction}
+                onBack={home}
+                onTools={() => openTools('hoy')}
+              />
+            </View>
+          )}
+          {screen === 'employment' && (
+            <Employment selectedJob={selectedJob} onEvaluate={setSelectedJob} onBack={back} />
           )}
           {(screen === 'activity' || screen === 'agendaSchool') && (
             <ScrollView

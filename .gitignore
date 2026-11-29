@@ -5,4 +5,8 @@ dist/
 dist-landing/
 ios/
 android/
-.env*.local
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/

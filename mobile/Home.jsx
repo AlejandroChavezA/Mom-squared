@@ -1,7 +1,7 @@
 import React, {useRef} from 'react';
 import {Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {STAGES} from '../growth.js';
-import JobSearchLink from './JobSearchLink';
+import JobSearchButton from './jobs/JobSearchButton';
 import {fonts, palette} from './theme';
 
 const brandMark = require('../brand/logo-m2.png');
@@ -131,7 +131,7 @@ export default function Home({
       </Pressable>
     </View>
   );
-  const jobs = <JobSearchLink quiet detail="Encuentra vacantes para retomar tu carrera después de la maternidad." />;
+  const jobs = <JobSearchButton quiet onPress={() => onAction('empleo')} detail="Compara vacantes, guarderías y cuánto te quedaría al mes." />;
   return <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}
     showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
     <View style={[styles.page, !compact && styles.pageWide]}>

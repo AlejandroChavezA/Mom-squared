@@ -72,7 +72,7 @@ try {
       await page.goto(expo.href);
       await heading('Hoy con Leo').waitFor();
       await check('Hoy');
-      await checkReachable(page.getByRole('link', { name: 'Buscar empleo', exact: true }), bar);
+      await checkReachable(page.getByLabel('Buscar empleo', { exact: true }), bar);
       await check('Hoy');
 
       await tab('Guarderías').click();
