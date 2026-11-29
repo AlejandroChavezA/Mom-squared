@@ -6,7 +6,7 @@ import { backendURL } from './backend';
 import { applyToolChange, toolSnapshot } from './state';
 import { fonts, palette } from './theme';
 
-export default function Tools({ route = 'familia', store, onChange, onBack }) {
+export default function Tools({ route = 'familia', store, linked, onChange, onBack }) {
   const frame = useRef(null),
     snapshot = useRef(toolSnapshot(store)),
     toolStore = useRef(store),
@@ -30,20 +30,25 @@ export default function Tools({ route = 'familia', store, onChange, onBack }) {
         return;
       }
       if (msg?.scope !== 'mom2-tools' || msg.session !== session) return;
-      if (msg.type === 'ready')
+      if (msg.type === 'ready') {
+        if (linked && !msg.supportsLinkedFamily) {
+          setStatus('outdated');
+          return;
+        }
         frame.current?.postMessage(
-          JSON.stringify({ scope: 'mom2-host', session, type: 'init', storage: snapshot.current })
+          JSON.stringify({ scope: 'mom2-host', session, type: 'init', allowDemoReset: !linked, storage: snapshot.current })
         );
+      }
       if (msg.type === 'loaded') setStatus('ready');
       if (msg.type === 'storage') {
         const previous = toolStore.current;
-        toolStore.current = applyToolChange(previous, msg.key, msg.value);
+        toolStore.current = applyToolChange(previous, msg.key, msg.value, { linked });
         onChange(msg.key, msg.value, previous);
       }
       if (msg.type === 'link' && typeof msg.url === 'string' && /^(https?:\/\/|tel:911$)/.test(msg.url))
         Linking.openURL(msg.url).catch(() => {});
     },
-    [session, onChange]
+    [session, onChange, linked]
   );
   return (
     <View style={{ flex: 1, backgroundColor: palette.ivory }}>
@@ -54,7 +59,7 @@ export default function Tools({ route = 'familia', store, onChange, onBack }) {
       >
         <Text style={{ fontFamily: fonts.strong, color: palette.lavender }}>‹ Volver a Mom²</Text>
       </Pressable>
-      {url && status !== 'error' && (
+      {url && (status === 'loading' || status === 'ready') && (
         <ToolFrame
           key={session}
           frame={frame}
@@ -68,17 +73,18 @@ export default function Tools({ route = 'familia', store, onChange, onBack }) {
           Abriendo herramientas…
         </Text>
       )}
-      {(!url || status === 'error') && (
+      {(!url || status === 'error' || status === 'outdated') && (
         <View style={{ padding: 22, gap: 15 }}>
           <Text
             accessibilityRole="header"
             style={{ fontFamily: fonts.heading, fontSize: 25, color: palette.charcoal }}
           >
-            Conecta las herramientas
+            {status === 'outdated' ? 'Actualiza las herramientas' : 'Conecta las herramientas'}
           </Text>
           <Text style={{ fontFamily: fonts.body, color: palette.muted }}>
-            El servidor de Mom² procesa el dictado y las capturas y permite compartir encargos. Tus
-            actividades por etapa están disponibles en este dispositivo.
+            {status === 'outdated'
+              ? 'Las herramientas de esta versión sólo admiten perfiles locales. Vuelve a intentar cuando se actualicen.'
+              : 'El servidor de Mom² procesa el dictado y las capturas y permite compartir encargos. Tus actividades por etapa están disponibles en este dispositivo.'}
           </Text>
           {url && (
             <Pressable

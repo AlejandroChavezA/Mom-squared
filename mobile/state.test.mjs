@@ -49,6 +49,13 @@ test('solo un almacén vacío abre la familia inicial; los datos ilegibles y los
   assert.throws(() => restoreStore(null, { getItem() { throw new Error('Lectura bloqueada'); } }));
 });
 
+test('restablecer el ejemplo desde las herramientas locales vuelve al perfil inicial', () => {
+  const store = initialStore();
+  store.family.members[0].profile.childName = 'Otro nombre';
+  store.family.members.push(newMember('second', 'Mara', '2018-01-16', store.family.members[0].profile));
+  assert.deepEqual(applyToolChange(store, FAMILY_KEY, null), initialStore());
+});
+
 test('se conserva la migración web de un perfil anterior y sus recuerdos', () => {
   const store = initialStore(), legacy = store.family.members[0];
   legacy.profile.childName = 'Lía';

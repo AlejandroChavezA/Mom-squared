@@ -350,7 +350,7 @@ function FamilyApp({ account, authEnabled = false }) {
               />
             </ScrollView>
           )}
-          {screen === 'tools' && <Tools route={route} store={store} onChange={receive} onBack={back} />}
+          {screen === 'tools' && <Tools route={route} store={store} linked={linked} onChange={receive} onBack={back} />}
         </View>
         <BottomNav active={section} onSelect={selectTab} />
       </SafeAreaView>

@@ -13,13 +13,14 @@ export default function AuthBar() {
   const [error, setError] = useState('');
   if (!isLoaded) return null;
 
-  const signIn = async () => {
+  const changeSession = async () => {
     setBusy(true);
     setError('');
     try {
-      await startHostedAuth({ mode: 'sign-in' });
+      if (isSignedIn) await signOut();
+      else await startHostedAuth({ mode: 'sign-in' });
     } catch {
-      setError('No se pudo iniciar sesión. Intenta de nuevo.');
+      setError(isSignedIn ? 'No se pudo cerrar la sesión. Intenta de nuevo.' : 'No se pudo iniciar sesión. Intenta de nuevo.');
     } finally {
       setBusy(false);
     }
@@ -28,13 +29,11 @@ export default function AuthBar() {
   const name = user?.firstName || user?.primaryEmailAddress?.emailAddress || 'tu cuenta';
   return (
     <View style={styles.bar}>
-      <Text style={styles.label} numberOfLines={1}>
-        {isSignedIn ? 'Hola, ' + name : 'Guarda tu familia en tu cuenta'}
-      </Text>
+      {isSignedIn && <Text style={styles.label} numberOfLines={1}>Hola, {name}</Text>}
       <Pressable
         accessibilityRole="button"
         disabled={busy}
-        onPress={isSignedIn ? () => signOut() : signIn}
+        onPress={changeSession}
         style={[styles.button, isSignedIn && styles.quiet]}
       >
         <Text style={[styles.buttonText, isSignedIn && styles.quietText]}>

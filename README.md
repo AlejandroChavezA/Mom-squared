@@ -24,7 +24,16 @@ npm ci
 npm start
 ```
 
-Abre el proyecto con Expo Go para SDK 58 en la misma red, o pulsa **i** para el simulador de iOS, **a** para Android y **w** para web. También puedes entrar directamente con `npm run ios`, `npm run android` o `npm run web`. El arranque levanta Metro en el puerto 8081 y el servidor de herramientas en el 4173. El cliente guarda los perfiles en el dispositivo. La [guía de sincronización de Expo](./mobile/sync/README.md) describe cómo vincular una familia cuando esté disponible el servicio compartido.
+Abre el proyecto con Expo Go para SDK 58 en la misma red, o pulsa **i** para el simulador de iOS, **a** para Android y **w** para web. También puedes entrar directamente con `npm run ios`, `npm run android` o `npm run web`. El arranque levanta Metro en el puerto 8081 y el servidor de herramientas en el 4173.
+
+### Probar con una cuenta de Mom²
+
+1. En la raíz, copia `.env.example` a `.env.local` si todavía no existe. Si ya existe, agrega sólo las variables que falten.
+2. Asigna a `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` la clave **publicable de desarrollo** de Mom². Git ignora `.env.local`. Con la clave vacía, Expo conserva el modo local.
+3. Para probar los perfiles de la cuenta, asigna a `EXPO_PUBLIC_CONVEX_URL` la URL del despliegue de Convex preparado para esa instancia de Clerk. El teléfono necesita poder alcanzar esa URL.
+4. Reinicia Metro después de cambiar las variables. Abre «Iniciar sesión», entra con una cuenta de prueba y comprueba que la app reconoce la sesión al reabrirla. En iOS y Android usa una compilación de desarrollo de Mom² para comprobar el regreso al identificador de la app desde el navegador.
+
+El contrato de lectura y escritura y la configuración de la plantilla JWT están en la [guía de sincronización de Expo](./mobile/sync/README.md). La verificación de acceso por plataforma se sigue en el [issue #50](https://github.com/AlejandroChavezA/Mom-squared/issues/50).
 
 ## Probar cómo cambia Hoy
 

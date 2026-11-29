@@ -7,9 +7,15 @@ const WAIT = 12000;
 function withTimeout(promise) {
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('Sin conexión con la familia.')), WAIT);
+    timer = setTimeout(() => reject(Object.assign(new Error('Sin conexión con la familia.'), { code: 'OFFLINE_TIMEOUT' })), WAIT);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+export async function connectConvexFamily(client) {
+  const id = await withTimeout(client.mutation(anyApi.families.connect, {}));
+  if (typeof id !== 'string' || !id.trim()) throw new Error('No se pudo identificar tu familia.');
+  return id;
 }
 
 // Adaptador `remote` de mobile/sync/README.md sobre las funciones de convex/families.js.

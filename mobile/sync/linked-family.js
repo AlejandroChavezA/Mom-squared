@@ -111,9 +111,9 @@ export function createLinkedFamily({ storage, browser, familyId, remote, makeId,
     receiveTool: (key, value, previousStore) => change(async () => {
       // A tool can stay open while another device updates a sibling. Apply only
       // the delta from what this tool last saw, then overlay the current records.
-      const fromTool = applyToolChange(previousStore, key, value);
+      const fromTool = applyToolChange(previousStore, key, value, { linked: true });
       if (fromTool === previousStore) return;
-      const next = applyToolChange(store, key, value);
+      const next = applyToolChange(store, key, value, { linked: true });
       await saveView(next, toFamilyRecords(previousStore), toFamilyRecords(fromTool));
     }),
     createProfile: (profile) => change(async () => {
