@@ -40,7 +40,7 @@ export default function App({ familyConnection, onSignIn, authEnabled = false } 
   return <FamilyApp authEnabled={authEnabled} />;
 }
 
-function FamilyApp({ account, authEnabled }) {
+function FamilyApp({ account, authEnabled = false }) {
   const [deviceStore, setDeviceStore] = useState(null),
     [screen, setScreen] = useState('home'),
     [route, setRoute] = useState('familia');
@@ -266,7 +266,7 @@ function FamilyApp({ account, authEnabled }) {
             <Text accessibilityLiveRegion="polite">{account.hint}</Text>
           </Pressable>
         )}
-        {authEnabled && screen === 'home' && <AuthBar />}
+        {authEnabled && !account && screen === 'home' && <AuthBar />}
         <View style={{ flex: 1, minHeight: 0 }}>
           {screen === 'home' && (
             <Home
